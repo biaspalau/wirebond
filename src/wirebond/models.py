@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 
-class Protocol(str, Enum):
+class Protocol(StrEnum):
     TCP = "TCP"
     UDP = "UDP"
     ICMP = "ICMP"
@@ -14,7 +14,7 @@ class Protocol(str, Enum):
     OTHER = "OTHER"
 
 
-class FindingCategory(str, Enum):
+class FindingCategory(StrEnum):
     LATENCY = "latency"
     PACKET_LOSS = "packet_loss"
     REORDERING = "reordering"
@@ -25,7 +25,7 @@ class FindingCategory(str, Enum):
     SECURITY = "security"
 
 
-class Severity(str, Enum):
+class Severity(StrEnum):
     INFO = "info"
     LOW = "low"
     MEDIUM = "medium"
