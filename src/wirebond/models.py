@@ -11,6 +11,11 @@ class Protocol(StrEnum):
     ICMP = "ICMP"
     DNS = "DNS"
     HTTP = "HTTP"
+    BGP = "BGP"
+    ISIS = "ISIS"
+    MPLS = "MPLS"
+    IPV4 = "IPv4"
+    IPV6 = "IPv6"
     OTHER = "OTHER"
 
 
@@ -43,9 +48,84 @@ class FlowKey:
 
 
 @dataclass
+class CapturePoint:
+    """
+    Describes where a packet capture was collected.
+
+    Examples:
+        CLIENT_EDGE
+        SERVER_EDGE
+        CE_ROUTER
+        PE_ROUTER
+    """
+
+    capture_id: str
+    name: str
+
+    location: str | None = None
+    interface: str | None = None
+
+    description: str | None = None
+
+
+@dataclass
+class CaptureMetadata:
+    """
+    Metadata describing an entire packet capture.
+    """
+
+    capture_id: str
+    file_path: str
+
+    capture_point: CapturePoint
+
+    start_time: float | None = None
+    end_time: float | None = None
+
+    clock_offset_seconds: float = 0.0
+
+    packet_count: int | None = None
+
+    attributes: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class ProtocolLayer:
+    """
+    Represents one protocol layer in the decoded packet stack.
+
+    Example:
+
+        Ethernet
+        IPv6
+        IPv4
+        TCP
+
+    or:
+
+        Ethernet
+        MPLS
+        MPLS
+        IPv4
+        TCP
+    """
+
+    name: str
+    index: int
+
+    fields: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
 class PacketRecord:
+    """
+    Normalized representation of a packet observed in a capture.
+    """
+
     frame_number: int
     timestamp: float
+
+    capture_id: str
 
     src_ip: str | None = None
     dst_ip: str | None = None
@@ -56,11 +136,78 @@ class PacketRecord:
     dst_port: int | None = None
 
     length: int | None = None
+    payload_length: int | None = None
+
     ttl: int | None = None
+    hop_limit: int | None = None
 
     tcp_stream: int | None = None
     tcp_seq: int | None = None
     tcp_ack: int | None = None
+    tcp_flags: str | None = None
+
+    layers: list[ProtocolLayer] = field(default_factory=list)
+
+    attributes: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class PacketFingerprint:
+    """
+    Packet identity used to correlate a packet across multiple captures.
+
+    Timestamps and frame numbers are deliberately excluded because they
+    may differ between observation points.
+    """
+
+    protocol: str
+
+    src_ip: str | None
+    dst_ip: str | None
+
+    src_port: int | None
+    dst_port: int | None
+
+    tcp_seq: int | None = None
+    tcp_ack: int | None = None
+    tcp_flags: str | None = None
+
+    payload_length: int | None = None
+
+    ip_id: int | None = None
+
+
+@dataclass
+class MatchedPacket:
+    """
+    Represents the same logical packet observed at two capture points.
+
+    packet_a or packet_b may be None when a packet exists in only one
+    capture.
+    """
+
+    fingerprint: PacketFingerprint
+
+    packet_a: PacketRecord | None = None
+    packet_b: PacketRecord | None = None
+
+    transit_time_seconds: float | None = None
+
+    attributes: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class ComparisonSession:
+    """
+    Represents a dual-capture WireBond analysis session.
+    """
+
+    capture_a: CaptureMetadata
+    capture_b: CaptureMetadata
+
+    matched_packets: list[MatchedPacket] = field(default_factory=list)
+
+    estimated_clock_offset_seconds: float | None = None
 
     attributes: dict[str, Any] = field(default_factory=dict)
 
@@ -78,6 +225,8 @@ class Evidence:
     end_time: float | None = None
 
     description: str = ""
+
+    capture_ids: list[str] = field(default_factory=list)
 
     attributes: dict[str, Any] = field(default_factory=dict)
 

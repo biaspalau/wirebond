@@ -15,11 +15,57 @@ Current milestone: Week 1 — architecture and development environment.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+pip install --upgrade pip setuptools wheel
 ```
 
 ## Environment check
+
+wirebond --version
 wirebond doctor
+pytest -v
+wirebond analyze tests/data/test.pcap
 
 ## Analyze Capture
 
 wirebond analyze capture.pcap
+
+
+
+========================================
+                         WireBond v0.1
+                              │
+              ┌───────────────┴───────────────┐
+              │                               │
+       Environment validated             PCAP accepted
+              │                               │
+            TShark                         File layer
+              │
+              └───────────────┬───────────────┘
+                              │
+                       Core data model
+                              │
+               ┌──────────────┼──────────────┐
+               │              │              │
+             Packet          Evidence       Finding
+               │              │              │
+               └──────────────┴──────────────┘
+                              │
+                     Ready for Week 2                         WireBond v0.1
+                              │
+              ┌───────────────┴───────────────┐
+              │                               │
+       Environment validated             PCAP accepted
+              │                               │
+            TShark                         File layer
+              │
+              └───────────────┬───────────────┘
+                              │
+                       Core data model
+                              │
+               ┌──────────────┼──────────────┐
+               │              │              │
+             Packet          Evidence       Finding
+               │              │              │
+               └──────────────┴──────────────┘
+                              │
+                     Ready for Week 2
