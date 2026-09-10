@@ -34,14 +34,16 @@ captures collected from multiple network observation points.
 
 ## Diagnostic Categories
 
-1. Latency
-2. Packet loss
-3. Packet reordering
+1. Latency and timing anomalies
+2. Packet loss and retransmission behavior
+3. Packet reordering and duplication
 4. TCP connection health
-5. TCP flow control
-6. MTU and fragmentation
-7. Path anomalies
-8. Security and packet misuse
+5. TCP flow-control anomalies
+6. MTU and fragmentation issues
+7. Path and routing anomalies (IP/MPLS/BGP)
+8. Security behavior and packet misuse:
+    - DDoS/flooding
+    - Beaconing
 
 ---
 
