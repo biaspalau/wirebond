@@ -6,21 +6,30 @@ import subprocess
 import sys
 
 
-def check_tshark() -> tuple[bool, str]:
-    tshark = shutil.which("tshark")
+# def check_tshark() -> tuple[bool, str]:
+#     return check_tool("tshark", "TShark")
 
-    if not tshark:
-        return False, "TShark was not found in PATH"
 
-    try:
-        result = subprocess.run(
-            [tshark, "--version"],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-    except subprocess.SubprocessError as exc:
-        return False, f"TShark execution failed: {exc}"
+def check_tool(command: str, display_name: str | None = None) -> tuple[bool, str]:
+    name = display_name or command
+    tool = shutil.which(command)
+
+    if not tool:
+        return False, f"{name} was not found in PATH"
+
+    for version_option in ("--version", "-V"):
+        try:
+            result = subprocess.run(
+                [tool, version_option],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            break
+        except subprocess.SubprocessError as exc:
+            error = exc
+    else:
+        return False, f"{name} execution failed: {error}"
 
     first_line = result.stdout.splitlines()[0]
 
@@ -34,13 +43,21 @@ def run_doctor() -> int:
     print(f"Python:   {sys.version.split()[0]}")
     print(f"Platform: {platform.platform()}")
 
-    tshark_ok, tshark_message = check_tshark()
+    checks = {
+        # "TShark": check_tshark(),
+        "Tshark": check_tool("tshark"),
+        "ip": check_tool("ip"),
+        "tc": check_tool("tc"),
+        "tcpdump": check_tool("tcpdump"),
+        "iperf3": check_tool("iperf3"),
+    }
 
-    print(f"TShark:   {tshark_message}")
+    for name, (_, message) in checks.items():
+        print(f"{name}:   {message}")
 
     print("-" * 40)
 
-    if tshark_ok:
+    if all(ok for ok, _ in checks.values()):
         print("STATUS: READY")
         return 0
 

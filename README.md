@@ -16,6 +16,15 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 pip install --upgrade pip setuptools wheel
+
+sudo apt update
+
+sudo apt install -y \
+    iperf3 \
+    tcpdump \
+    jq \
+    ethtool \
+  
 ```
 
 ## Environment check

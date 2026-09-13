@@ -1,0 +1,34 @@
+scenario:
+  id: loss_2pct_001
+  description: Traffic with 2% packet loss injected > router's server-facing (eth1) interface
+
+fault:
+  type: packet_loss
+  interface: eth1
+  direction: client_to_server
+  configured_value: 2
+  unit: percent
+
+traffic:
+  ping:
+    count: 20
+
+  http:
+    requests: 10
+    destination_port: 8080
+
+  iperf3:
+    protocol: tcp
+    duration_seconds: 15
+
+captures:
+  capture_a:
+    location: CLIENT_EDGE
+    file: capture_A_loss_2pct.pcap
+
+  capture_b:
+    location: SERVER_EDGE
+    file: capture_B_loss_2pct.pcap
+
+expected:
+  primary_finding: loss_2pct

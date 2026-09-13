@@ -1,0 +1,33 @@
+scenario:
+  id: latency_100ms_001
+  description: Traffic with 100ms latency injected > router's server-facing (eth) interface
+
+fault:
+  type: latency
+  interface: eth1
+  direction: client_to_server
+  configured_delay_ms: 100
+
+traffic:
+  ping:
+    count: 20
+
+  http:
+    requests: 10
+    destination_port: 8080
+
+  iperf3:
+    protocol: tcp
+    duration_seconds: 15
+
+captures:
+  capture_a:
+    location: CLIENT_EDGE
+    file: capture_A_latency_100ms.pcap
+
+  capture_b:
+    location: SERVER_EDGE
+    file: capture_B_latency_100ms.pcap
+
+expected:
+  primary_finding: latency_100ms

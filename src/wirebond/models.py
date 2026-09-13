@@ -12,7 +12,6 @@ class Protocol(StrEnum):
     DNS = "DNS"
     HTTP = "HTTP"
     BGP = "BGP"
-    ISIS = "ISIS"
     MPLS = "MPLS"
     IPV4 = "IPv4"
     IPV6 = "IPv6"
@@ -100,14 +99,7 @@ class ProtocolLayer:
         IPv6
         IPv4
         TCP
-
-    or:
-
-        Ethernet
         MPLS
-        MPLS
-        IPv4
-        TCP
     """
 
     name: str
