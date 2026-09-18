@@ -11,8 +11,8 @@ set -euo pipefail
 echo "Introducing 5% packet reordering on the router's server-facing interface"
 
 sudo ip netns exec wb-router \
-    tc qdisc add dev eth1 root netem delay 20ms reorder 5% 
-    
+    tc qdisc add dev eth1 root netem delay 20ms reorder 5% 50%
+
 echo "[+] Verifying the reordering configuration"
 sudo ip netns exec wb-router \
     tc qdisc show dev eth1

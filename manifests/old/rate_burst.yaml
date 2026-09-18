@@ -1,0 +1,31 @@
+id: WB-MIX-005
+
+name: Rate Burst Delay
+
+primary_findings:
+  - Traffic spike
+  - Queue growth
+  - RTT increase
+  - Flow explosion
+
+wireshark_filters:
+  - tcp
+  - udp
+
+metrics:
+  - packets_per_second
+  - bits_per_second
+  - flow_creation_rate
+  - average_rtt
+
+probable_causes:
+  - DDoS
+  - Backup job
+  - Data migration
+  - Elephant flow
+  - Microburst events
+
+severity:
+  medium: >80% link usage
+  high: >95% link usage
+  critical: >99% link usage

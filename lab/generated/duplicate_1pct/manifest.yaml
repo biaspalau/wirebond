@@ -1,0 +1,31 @@
+scenario:
+  id: duplicate_1pct
+  timestamp: "2026-09-17T03:55:23Z"
+
+classification:
+  fault_class: single
+
+faults:
+  - type: duplicate
+    parameters:
+      - value: 1
+        unit: pct
+
+traffic:
+  ping:
+    count: 20
+    interval_seconds: 0.5
+
+  http:
+    requests: 10
+
+  iperf3:
+    duration_seconds: 20
+    rate_mbps: 10
+
+capture:
+  client_pcap: capture_A_duplicate_1pct.pcap
+  server_pcap: capture_B_duplicate_1pct.pcap
+
+expected:
+  primary_finding: duplicate

@@ -1,0 +1,40 @@
+scenario:
+  id: mix_rate_1mbps_burst_32kbit_delay_50_ms
+  timestamp: "2026-09-17T04:11:54Z"
+
+classification:
+  fault_class: mixed
+
+faults:
+  - type: rate
+    parameters:
+      - value: 1
+        unit: mbps
+  - type: burst
+    parameters:
+      - value: 32
+        unit: kbit
+  - type: delay
+    parameters:
+      - value: 50
+        unit: 
+  - type: ms
+
+traffic:
+  ping:
+    count: 20
+    interval_seconds: 0.5
+
+  http:
+    requests: 10
+
+  iperf3:
+    duration_seconds: 20
+    rate_mbps: 10
+
+capture:
+  client_pcap: capture_A_mix_rate_1mbps_burst_32kbit_delay_50_ms.pcap
+  server_pcap: capture_B_mix_rate_1mbps_burst_32kbit_delay_50_ms.pcap
+
+expected:
+  primary_finding: mixed

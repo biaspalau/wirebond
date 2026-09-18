@@ -1,0 +1,39 @@
+id: WB-MIX-001
+
+name: Loss and Corruption
+
+primary_findings:
+  - Retransmissions
+  - Checksum failures
+  - Malformed frames
+  - Session instability
+
+wireshark_filters:
+  - tcp.analysis.retransmission
+  - tcp.checksum_bad
+  - _ws.malformed
+
+probable_causes:
+  - Failing optic
+  - Defective transceiver
+  - FEC failures
+  - Physical layer degradation
+
+confidence_score:
+  high when:
+    retransmissions > threshold
+    AND malformed packets detected
+    AND checksum failures detected
+    AND session instability observed
+
+  medium when:
+    retransmissions > lower_threshold
+    AND malformed packets detected
+    AND checksum failures detected
+    AND session instability observed
+
+  low when:
+    retransmissions > minimal_threshold
+    AND malformed packets detected
+    AND checksum failures detected
+    AND session instability observed

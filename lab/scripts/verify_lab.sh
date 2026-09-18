@@ -21,7 +21,7 @@ sudo ip netns exec wb-server ss -ltnp
 echo "===================================="
 echo "IPERF3"
 echo "====================================="
-sudo ip netns exec wb-client iperf3 -c 10.10.2.2 -t 5
+sudo ip netns exec wb-client iperf3 -c 10.10.2.2 -t 2
 echo "====================================="
 echo "Lab setup validated!"
 echo "====================================="

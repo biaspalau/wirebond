@@ -1,0 +1,19 @@
+id: WB-MIX-004
+
+name: Reordering and Loss
+
+primary_findings:
+  - Out-of-order packets
+  - Duplicate ACKs
+  - Retransmissions
+
+wireshark_filters:
+  - tcp.analysis.out_of_order
+  - tcp.analysis.retransmission
+
+probable_causes:
+  - ECMP path imbalance
+  - Route flapping
+  - MPLS convergence
+  - Asymmetric forwarding
+  - Network congestion

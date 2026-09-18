@@ -1,0 +1,16 @@
+id: WB-018
+name: syn-flood
+severity: high
+expected_findings:
+  - generated finding
+wireshark_filters:
+  - frame
+metrics:
+  threshold_warning: 1
+  threshold_critical: 2
+detection_logic:
+  - feature > threshold
+probable_causes:
+  - investigation required
+remediation:
+  - review evidence

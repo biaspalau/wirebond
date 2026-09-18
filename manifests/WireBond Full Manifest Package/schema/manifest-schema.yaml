@@ -1,0 +1,12 @@
+version: 1.0
+shared_schema:
+  id: string
+  name: string
+  category: string
+  severity: low|medium|high|critical
+  expected_findings: list
+  wireshark_filters: list
+  metrics: dict
+  detection_logic: list
+  probable_causes: list
+  remediation: list

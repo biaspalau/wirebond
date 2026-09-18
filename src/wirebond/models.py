@@ -66,6 +66,9 @@ class CapturePoint:
 
     description: str | None = None
 
+@dataclass
+class AnalysisConfig:
+    target_ip: str | None = None
 
 @dataclass
 class CaptureMetadata:

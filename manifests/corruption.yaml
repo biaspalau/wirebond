@@ -1,0 +1,38 @@
+id: WB-NET-005
+
+name: Packet Corruption
+
+category: Integrity
+
+primary_findings:
+  - Malformed packets
+  - Invalid TCP checksum
+  - Invalid UDP checksum
+  - Protocol decode failures
+  - Expert warnings
+
+wireshark_filters:
+  - tcp.checksum_bad
+  - udp.checksum_bad
+  - _ws.malformed
+  - _ws.expert.severity == error
+
+metrics:
+  - checksum_error_count
+  - malformed_packet_count
+
+probable_causes:
+  - Optics issue
+  - Bad cable
+  - Faulty NIC
+  - Driver bug
+  - Memory corruption
+
+severity:
+  medium: malformed >10
+  high: malformed >100
+
+confidence:
+  high:
+    - malformed_packet_count > 100
+    - checksum_error_count > 50

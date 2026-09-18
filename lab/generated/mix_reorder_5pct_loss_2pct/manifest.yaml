@@ -1,0 +1,35 @@
+scenario:
+  id: mix_reorder_5pct_loss_2pct
+  timestamp: "2026-09-17T04:14:28Z"
+
+classification:
+  fault_class: mixed
+
+faults:
+  - type: reorder
+    parameters:
+      - value: 5
+        unit: pct
+  - type: loss
+    parameters:
+      - value: 2
+        unit: pct
+
+traffic:
+  ping:
+    count: 20
+    interval_seconds: 0.5
+
+  http:
+    requests: 10
+
+  iperf3:
+    duration_seconds: 20
+    rate_mbps: 10
+
+capture:
+  client_pcap: capture_A_mix_reorder_5pct_loss_2pct.pcap
+  server_pcap: capture_B_mix_reorder_5pct_loss_2pct.pcap
+
+expected:
+  primary_finding: mixed

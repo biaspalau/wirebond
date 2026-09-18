@@ -1,0 +1,130 @@
+version: 1.0
+library: WireBond Manifest Library
+shared_schema:
+  fields:
+    - id
+    - name
+    - category
+    - subcategory
+    - severity
+    - confidence
+    - expected_findings
+    - wireshark_filters
+    - metrics
+    - detection_logic
+    - probable_causes
+    - remediation
+    - mitre_attack
+
+feature_definitions:
+  avg_rtt_ms: Average round trip time
+  p95_rtt_ms: 95th percentile RTT
+  jitter_ms: Packet delay variation
+  retransmission_percent: TCP retransmissions / total packets * 100
+  reorder_percent: Out-of-order packets / total packets * 100
+  corrupted_packets: Malformed or checksum-failed packets
+  utilization_percent: Link utilization
+  syn_to_synack_ratio: SYN packets divided by SYN-ACK packets
+  beacon_score: Periodicity score from 0-100
+  entropy_score: Shannon entropy of DNS query strings
+
+correlation_rules:
+  - id: CORR-001
+    name: Congestion_Event
+    conditions:
+      - retransmission_percent > 1
+      - avg_rtt_ms > 50
+      - jitter_ms > 10
+    outcome: Network Congestion
+  - id: CORR-002
+    name: Physical_Layer_Failure
+    conditions:
+      - corrupted_packets > 10
+      - retransmission_percent > 1
+    outcome: Optic/Cable/NIC Failure
+  - id: CORR-003
+    name: Route_Instability
+    conditions:
+      - reorder_percent > 0.5
+      - retransmission_percent > 1
+    outcome: Route Convergence or ECMP Imbalance
+
+manifests:
+  - id: WB-001
+    name: Latency
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-002
+    name: Jitter
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-003
+    name: Packet Loss
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-004
+    name: Packet Reordering
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-005
+    name: Packet Corruption
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-006
+    name: MTU Failure
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-007
+    name: TCP Window Exhaustion
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-008
+    name: Routing Loop
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-009
+    name: BGP Instability
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-010
+    name: Microburst
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-011
+    name: Link Saturation
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-012
+    name: Loss+Corruption
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-013
+    name: Loss+Jitter
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-014
+    name: Loss+Delay
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-015
+    name: Reordering+Loss
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-016
+    name: Rate+Burst+Delay
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-017
+    name: Port Scan
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-018
+    name: SYN Flood
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-019
+    name: Beaconing
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-020
+    name: DNS Tunneling
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-021
+    name: Data Exfiltration
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-022
+    name: Weak TLS
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-023
+    name: Suspicious TLS
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-024
+    name: C2 Traffic
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-025
+    name: Brute Force
+    severity_thresholds: {medium: 1, high: 2}
+  - id: WB-026
+    name: Lateral Movement
+    severity_thresholds: {medium: 1, high: 2}

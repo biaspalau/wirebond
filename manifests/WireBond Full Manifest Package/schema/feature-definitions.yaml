@@ -1,0 +1,10 @@
+features:
+  avg_rtt_ms: Average RTT
+  p95_rtt_ms: RTT percentile
+  jitter_ms: Delay variation
+  retransmission_percent: TCP retransmission rate
+  reorder_percent: Out-of-order packet rate
+  corrupted_packets: Malformed packets
+  utilization_percent: Link utilization
+  beacon_score: Periodicity score
+  entropy_score: DNS entropy score

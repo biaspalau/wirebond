@@ -1,0 +1,17 @@
+correlation_rules:
+- id: CORR-001
+  outcome: Network Congestion
+  conditions:
+    - avg_rtt_ms > 50
+    - retransmission_percent > 1
+    - jitter_ms > 10
+- id: CORR-002
+  outcome: Physical Layer Failure
+  conditions:
+    - corrupted_packets > 10
+    - retransmission_percent > 1
+- id: CORR-003
+  outcome: Route Instability
+  conditions:
+    - reorder_percent > 0.5
+    - retransmission_percent > 1

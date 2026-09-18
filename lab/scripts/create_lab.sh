@@ -37,7 +37,6 @@ ip netns exec wb-router ip link set r-client name eth0
 ip netns exec wb-router ip link set r-server name eth1
 ip netns exec wb-server ip link set s-eth0 name eth0
 
-
 echo "[+] Assigning addresses"
 
 ip netns exec wb-client ip addr add 10.10.1.2/24 dev eth0
@@ -109,7 +108,7 @@ echo "===================================="
 # ip netns exec wb-server python3 -m http.server 8080 --bind 10.10.2.2 > /tmp/wirebond-http.log 2>&1 &
 # sleep 5
 # sudo ip netns exec wb-client curl http://10.10.2.2:8080/
-# echo 
+# echo
 # sudo ip netns exec wb-server ss -ltnp
 # echo "Application server test complete!"
 # echo "===================================="
@@ -120,7 +119,7 @@ echo "===================================="
 # sleep 5
 # echo "Testing IPERF3 from wb-client"
 # sudo ip netns exec wb-client iperf3 -c 10.10.2.2 -t 5
-# echo "IPERF3 test complete!" 
+# echo "IPERF3 test complete!"
 # echo "===================================="
 # echo "Test complete!"
 # echo "===================================="

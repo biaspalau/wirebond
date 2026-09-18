@@ -1,0 +1,33 @@
+id: WB-NET-002
+
+name: Jitter
+
+category: Performance
+
+primary_findings:
+  - Variable packet arrival time
+  - RTP quality degradation
+  - Unstable RTT
+  - Uneven packet delivery
+
+wireshark_filters:
+  - rtp
+  - udp
+  - tcp.analysis.ack_rtt
+
+metrics:
+  - avg_jitter_ms
+  - max_jitter_ms
+  - jitter_variance
+
+probable_causes:
+  - Congestion
+  - Queue instability
+  - Wireless interference
+  - Microbursts
+  - Route flapping
+
+severity:
+  low: jitter <10ms
+  medium: 10-30ms
+  high: >30ms

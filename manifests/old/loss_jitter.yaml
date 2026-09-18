@@ -1,0 +1,18 @@
+id: WB-MIX-002
+
+name: Loss and Jitter
+
+primary_findings:
+  - High retransmissions
+  - RTT instability
+  - Duplicate ACKs
+
+wireshark_filters:
+  - tcp.analysis.retransmission
+  - tcp.analysis.ack_rtt
+
+probable_causes:
+  - Congestion
+  - Buffer pressure
+  - Queue drops
+  - Microbursts

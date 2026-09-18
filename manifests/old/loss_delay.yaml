@@ -1,0 +1,18 @@
+id: WB-MIX-003
+
+name: Loss and Delay
+
+primary_findings:
+  - Rising RTT
+  - Retransmissions
+  - Session slowdown
+
+wireshark_filters:
+  - tcp.analysis.retransmission
+  - tcp.analysis.ack_rtt
+
+probable_causes:
+  - WAN congestion
+  - Oversubscription
+  - Circuit saturation
+  - Routing inefficiencies

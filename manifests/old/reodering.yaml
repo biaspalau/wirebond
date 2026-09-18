@@ -1,0 +1,35 @@
+id: WB-NET-004
+
+name: Packet Reordering
+
+category: Transport
+
+primary_findings:
+  - Out-of-order packets
+  - Sequence discontinuity
+  - Duplicate ACK spikes
+  - Unexpected TCP recovery
+
+wireshark_filters:
+  - tcp.analysis.out_of_order
+  - tcp.analysis.previous_segment_not_captured
+
+metrics:
+  - reordered_packet_count
+  - reorder_percentage
+
+probable_causes:
+  - ECMP imbalance
+  - Route convergence
+  - MPLS path variance
+  - Asymmetric routing
+
+severity:
+  low: <0.5%
+  medium: 0.5-2%
+  high: >2%
+confidence:
+  high:
+    - reorder_percentage > 2%
+    - reordered_packet_count > 50
+

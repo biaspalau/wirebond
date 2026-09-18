@@ -20,10 +20,11 @@ cleanup() {
 
 
 SCENARIO="${1:-}"
+RUN_NUMBER="${2:-1}"
 SCENARIO_SCRIPT="${LAB_DIR}/scenarios/${SCENARIO}.sh"
 
 if [[ -z "${SCENARIO}" ]]; then
-    echo "Usage: $0 <scenario>"
+    echo "Usage: $0 <scenario> <run-number, example:001>"
     echo
     echo "Available scenarios:"
     ls -1 "${LAB_DIR}/scenarios"/*.sh \
@@ -38,23 +39,33 @@ if [[ ! -f "${SCENARIO_SCRIPT}" ]]; then
 fi
 
 trap cleanup EXIT
-
+echo "========================================"
 echo "[+] Creating lab"
+echo "========================================"
 "${SCRIPT_DIR}/create_lab.sh"
-sleep 5
+sleep 1
+echo "========================================"
 echo "[+] Verifying lab"
+echo "========================================"
 "${SCRIPT_DIR}/verify_lab.sh"
-
+sleep 1
+echo "========================================"
 echo "[+] Applying scenario ${SCENARIO}"
+echo "========================================"
 "${SCENARIO_SCRIPT}"
-
+echo "========================================"
 echo "[+] Verifying Scenario"
+echo "========================================"
 "${SCRIPT_DIR}/verify_scenario.sh"
-sleep 5
+sleep 1
+echo "========================================"
 echo "[+] Starting capture"
-"${SCRIPT_DIR}/start_capture.sh" "${SCENARIO}"
-
-echo "[+] Starting traffic: ping [20] | http [8080] | iperf3 [15]"
-"${SCRIPT_DIR}/04_traffic_all.sh"
-
+echo "========================================"
+"${SCRIPT_DIR}/start_capture.sh" "${SCENARIO}" "${RUN_NUMBER}"
+echo "========================================"
+echo "[+] Starting traffic: ping | http [8080] | iperf3"
+echo "========================================"
+"${SCRIPT_DIR}/04_traffic_all.sh" "${SCENARIO}"
+echo "========================================"
 echo "[+] Scenario completed"
+echo "========================================"
