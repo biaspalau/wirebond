@@ -5,7 +5,6 @@ import shutil
 import subprocess
 import sys
 
-
 # def check_tshark() -> tuple[bool, str]:
 #     return check_tool("tshark", "TShark")
 

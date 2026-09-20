@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wirebond"
-version = "0.1.5"
+version = "0.2.0"
 description = "Evidence-grounded automated packet capture analysis"
 requires-python = ">=3.11"
 
@@ -22,6 +22,9 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "integration: tests that needs local tools or generated PCAP files",
+]
 pythonpath = ["src"]
 
 [tool.ruff]
