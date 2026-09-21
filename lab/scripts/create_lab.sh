@@ -68,6 +68,13 @@ echo "[+] Enabling forwarding"
 
 ip netns exec wb-router sysctl -q -w net.ipv4.ip_forward=1
 
+echo "[+] Disabling common segmentation/coalescing offloads if supported."
+sudo ip netns exec wb-client \
+    ethtool -K eth0 tso off gso off gro off
+
+sudo ip netns exec wb-server \
+    ethtool -K eth0 tso off gso off gro off
+
 echo "===================================="
 echo "Topology ready"
 echo "===================================="

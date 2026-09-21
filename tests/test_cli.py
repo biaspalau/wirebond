@@ -1,5 +1,6 @@
 """Tests for WireBond CLI helper functions."""
 
+import argparse
 from pathlib import Path
 
 import pytest
@@ -45,7 +46,7 @@ def test_argparse_valid_ipv4() -> None:
 
 
 def test_argparse_invalid_ip() -> None:
-    with pytest.raises(Exception):
+    with pytest.raises(argparse.ArgumentTypeError):
         argparse_ip("999.1.2.3")
 
 
