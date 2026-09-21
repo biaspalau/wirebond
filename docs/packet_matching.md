@@ -105,3 +105,51 @@ raw cross-capture timestamp differences useful for experiments.
 For independently captured production PCAPs, raw timestamp differences also
 contain clock offset and drift. Future WireBond versions will model clock
 alignment separately from one-way network delay.
+
+## Segmentation-Aware Reconciliation
+
+Exact packet correlation is intentionally conservative and may leave
+observations unmatched when TCP segmentation or coalescing changes packet
+boundaries between capture points.
+
+For payload-bearing TCP observations, WireBond represents each packet as a
+half-open TCP sequence interval:
+
+`[tcp.seq, tcp.seq + tcp.payload_length)`
+
+For example:
+
+Capture A:
+
+`SEQ=38 LEN=7240`
+
+represents:
+
+`[38, 7278)`
+
+Capture B:
+
+- `SEQ=38 LEN=1448`   → `[38, 1486)`
+- `SEQ=1486 LEN=1448` → `[1486, 2934)`
+- `SEQ=2934 LEN=1448` → `[2934, 4382)`
+- `SEQ=4382 LEN=1448` → `[4382, 5830)`
+- `SEQ=5830 LEN=1448` → `[5830, 7278)`
+
+The packet boundaries differ, so these observations cannot be correlated
+using exact fingerprints alone. However, the combined Capture B intervals
+cover the same TCP byte range as the larger Capture A observation.
+
+WireBond therefore performs a second-stage TCP sequence-range reconciliation
+after exact packet matching.
+
+This reconciliation supports one-to-many and many-to-one packet
+representations caused by segmentation or coalescing while preserving the
+original exact-match results.
+
+Only complete range coverage within the same directional TCP flow and an
+appropriate timing window is considered reconciled. Later retransmissions
+must not be used to incorrectly explain an earlier missing observation.
+
+Observations that remain unresolved after sequence-range reconciliation
+provide stronger evidence for subsequent loss, duplication, or other
+cross-capture analysis.

@@ -5,16 +5,21 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from wirebond.analysis.boundaries import classify_boundaries
+from wirebond.analysis.direction import build_direction_statistics
 from wirebond.analysis.host_summary import build_host_summary
+from wirebond.analysis.match_stats import calculate_match_statistics
 from wirebond.analysis.matching import (
     compare_packets,
     fingerprint_count_differences,
 )
+from wirebond.analysis.reordering import detect_reordering
+from wirebond.analysis.sequence_ranges import reconcile_sequence_ranges
 from wirebond.config import AnalysisConfig, validate_ip
 from wirebond.doctor import run_doctor
 from wirebond.ingest.tshark import TsharkError, TsharkReader
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 
 
 def argparse_ip(value: str) -> str:
@@ -157,27 +162,43 @@ def compare_captures(
     target_ip: str | None,
 ) -> int:
     """Compare two captures using a common analysis scope."""
+
     try:
         capture_a = validate_capture_path(path_a)
         capture_b = validate_capture_path(path_b)
 
+        if capture_a.resolve() == capture_b.resolve():
+            raise ValueError(
+                "Capture A and Capture B refer to the same file. "
+                "Provide two different observation-point captures."
+            )
+
         reader = TsharkReader()
 
-        # Validate both captures before parsing them.
         for capture in (capture_a, capture_b):
             validation = reader.validate(capture)
 
             if not validation.valid:
-                print(f"ERROR: {capture}: {validation.message}")
+                print(
+                    f"ERROR: {capture}: "
+                    f"{validation.message}"
+                )
                 return 2
 
             if validation.empty:
-                print(f"ERROR: Capture is empty: {capture}")
+                print(
+                    f"ERROR: Capture is empty: "
+                    f"{capture}"
+                )
                 return 2
 
-        config = AnalysisConfig(target_ip=target_ip)
+        stats_a = reader.scan_stats(capture_a)
+        stats_b = reader.scan_stats(capture_b)
 
-        # Parse Capture A.
+        config = AnalysisConfig(
+            target_ip=target_ip
+        )
+
         packets_a = list(
             reader.read_packets(
                 capture_a,
@@ -186,7 +207,6 @@ def compare_captures(
             )
         )
 
-        # Parse Capture B using the same analysis scope.
         packets_b = list(
             reader.read_packets(
                 capture_b,
@@ -195,66 +215,42 @@ def compare_captures(
             )
         )
 
-        print()
-        print("WireBond Capture Comparison")
-        print("=" * 60)
-        print(f"Capture A: {capture_a}")
-        print(f"Capture B: {capture_b}")
-
-        if config.target_ip:
-            print(f"Target IP: {config.target_ip}")
-        else:
-            print("Scope: global")
-
-        print(f"Packets at A: {len(packets_a)}")
-        print(f"Packets at B: {len(packets_b)}")
-
-        # ------------------------------------------------------------
-        # Packet correlation
-        # ------------------------------------------------------------
-
         comparison = compare_packets(
             packets_a,
             packets_b,
         )
 
-        print()
-        print("Packet Correlation")
-        print("-" * 60)
-        print(f"Eligible TCP packets A: {comparison.eligible_a:>10}")
-        print(f"Eligible TCP packets B: {comparison.eligible_b:>10}")
-        print(f"Matched packets:        {comparison.matched_count:>10}")
-        print(f"Only at A:              {comparison.only_a_count:>10}")
-        print(f"Only at B:              {comparison.only_b_count:>10}")
-        print(
-            f"Match rate A -> B:      "
-            f"{comparison.match_rate_a * 100:>9.2f}%"
+        timing = calculate_match_statistics(
+            comparison
         )
 
-        # Add reverse coverage so the report is not biased toward A.
-        if comparison.eligible_b > 0:
-            match_rate_b = (
-                comparison.matched_count / comparison.eligible_b
-            )
-
-            print(
-                f"Match rate B -> A:      "
-                f"{match_rate_b * 100:>9.2f}%"
-            )
-
-        median_delta = comparison.attributes.get(
-            "median_timestamp_delta_seconds"
+        directions = build_direction_statistics(
+            comparison.matched,
+            comparison.only_a,
+            comparison.only_b,
         )
 
-        if isinstance(median_delta, (int, float)):
-            print(
-                f"Median timestamp delta: "
-                f"{median_delta * 1000:>9.3f} ms"
-            )
+        boundary_a = classify_boundaries(
+            comparison.only_a,
+            capture_start=stats_a.start_time,
+            capture_end=stats_a.end_time,
+        )
 
-        # ------------------------------------------------------------
-        # Fingerprint multiplicity
-        # ------------------------------------------------------------
+        boundary_b = classify_boundaries(
+            comparison.only_b,
+            capture_start=stats_b.start_time,
+            capture_end=stats_b.end_time,
+        )
+
+        reordering = detect_reordering(
+            comparison.matched
+        )
+
+        ranges = reconcile_sequence_ranges(
+            matched=comparison.matched,
+            only_a=comparison.only_a,
+            only_b=comparison.only_b,
+        )
 
         differences = fingerprint_count_differences(
             packets_a,
@@ -266,81 +262,409 @@ def compare_captures(
 
         for count_a, count_b in differences.values():
             if count_a > count_b:
-                extra_at_a += count_a - count_b
+                extra_at_a += (
+                    count_a - count_b
+                )
             elif count_b > count_a:
-                extra_at_b += count_b - count_a
+                extra_at_b += (
+                    count_b - count_a
+                )
+
+        # ------------------------------------------------------------
+        # Header
+        # ------------------------------------------------------------
 
         print()
-        print("Fingerprint Multiplicity")
-        print("-" * 60)
+        print("WireBond Capture Comparison")
+        print("=" * 72)
+
+        print(f"Capture A: {capture_a}")
+        print(f"Capture B: {capture_b}")
+
+        if config.target_ip:
+            print(
+                f"Target IP: {config.target_ip}"
+            )
+        else:
+            print("Scope: global")
+
         print(
-            f"Fingerprints with count differences: "
+            f"Packets at A: "
+            f"{len(packets_a)}"
+        )
+
+        print(
+            f"Packets at B: "
+            f"{len(packets_b)}"
+        )
+
+        # ------------------------------------------------------------
+        # Exact packet correlation
+        # ------------------------------------------------------------
+
+        print()
+        print("Exact Packet Correlation")
+        print("-" * 72)
+
+        print(
+            f"Eligible TCP packets A: "
+            f"{comparison.eligible_a:>10}"
+        )
+
+        print(
+            f"Eligible TCP packets B: "
+            f"{comparison.eligible_b:>10}"
+        )
+
+        print(
+            f"Exact matched packets:  "
+            f"{comparison.matched_count:>10}"
+        )
+
+        print(
+            f"Exact only at A:         "
+            f"{comparison.only_a_count:>10}"
+        )
+
+        print(
+            f"Exact only at B:         "
+            f"{comparison.only_b_count:>10}"
+        )
+
+        print(
+            f"Exact coverage A -> B:   "
+            f"{timing.match_rate_a * 100:>9.2f}%"
+        )
+
+        print(
+            f"Exact coverage B -> A:   "
+            f"{timing.match_rate_b * 100:>9.2f}%"
+        )
+
+        # ------------------------------------------------------------
+        # Timestamp statistics
+        # ------------------------------------------------------------
+
+        print()
+        print("Observed Timestamp Delta")
+        print("-" * 72)
+
+        if timing.median_delta_ms is None:
+            print("No timing samples available.")
+        else:
+            print(
+                f"Median:      "
+                f"{timing.median_delta_ms:>12.3f} ms"
+            )
+
+            print(
+                f"Mean:        "
+                f"{timing.mean_delta_ms:>12.3f} ms"
+            )
+
+            print(
+                f"Std dev:     "
+                f"{timing.stddev_delta_ms:>12.3f} ms"
+            )
+
+            print(
+                f"P25:         "
+                f"{timing.p25_delta_ms:>12.3f} ms"
+            )
+
+            print(
+                f"P75:         "
+                f"{timing.p75_delta_ms:>12.3f} ms"
+            )
+
+            print(
+                f"P95:         "
+                f"{timing.p95_delta_ms:>12.3f} ms"
+            )
+
+            print(
+                f"IQR:         "
+                f"{timing.iqr_delta_ms:>12.3f} ms"
+            )
+
+            print(
+                f"Minimum:     "
+                f"{timing.min_delta_ms:>12.3f} ms"
+            )
+
+            print(
+                f"Maximum:     "
+                f"{timing.max_delta_ms:>12.3f} ms"
+            )
+
+        # ------------------------------------------------------------
+        # Directional statistics
+        # ------------------------------------------------------------
+
+        print()
+        print("Directional Correlation")
+        print("-" * 72)
+
+        if not directions:
+            print(
+                "No directional statistics available."
+            )
+        else:
+            for item in directions:
+                print()
+                print(item.direction)
+
+                print(
+                    f"  Exact matched: "
+                    f"{item.matched}"
+                )
+
+                print(
+                    f"  Only at A:     "
+                    f"{item.only_a}"
+                )
+
+                print(
+                    f"  Only at B:     "
+                    f"{item.only_b}"
+                )
+
+                if (
+                    item.median_delta_ms
+                    is not None
+                ):
+                    print(
+                        f"  Median delta:  "
+                        f"{item.median_delta_ms:.3f} ms"
+                    )
+
+        # ------------------------------------------------------------
+        # Boundary classification
+        # ------------------------------------------------------------
+
+        print()
+        print("Capture-Boundary Classification")
+        print("-" * 72)
+
+        print("Only-at-A observations")
+
+        print(
+            f"  Total:       "
+            f"{boundary_a.total}"
+        )
+
+        print(
+            f"  Near start:  "
+            f"{boundary_a.near_start}"
+        )
+
+        print(
+            f"  Near end:    "
+            f"{boundary_a.near_end}"
+        )
+
+        print(
+            f"  Interior:    "
+            f"{boundary_a.interior}"
+        )
+
+        print()
+
+        print("Only-at-B observations")
+
+        print(
+            f"  Total:       "
+            f"{boundary_b.total}"
+        )
+
+        print(
+            f"  Near start:  "
+            f"{boundary_b.near_start}"
+        )
+
+        print(
+            f"  Near end:    "
+            f"{boundary_b.near_end}"
+        )
+
+        print(
+            f"  Interior:    "
+            f"{boundary_b.interior}"
+        )
+
+        # ------------------------------------------------------------
+        # Exact fingerprint multiplicity
+        # ------------------------------------------------------------
+
+        print()
+        print("Exact Fingerprint Multiplicity")
+        print("-" * 72)
+
+        print(
+            "Fingerprints with count differences: "
             f"{len(differences):>10}"
         )
+
         print(
-            f"Extra observations at A:             "
+            "Extra exact observations at A:       "
             f"{extra_at_a:>10}"
         )
+
         print(
-            f"Extra observations at B:             "
+            "Extra exact observations at B:       "
             f"{extra_at_b:>10}"
         )
 
         # ------------------------------------------------------------
-        # Interpretation
+        # TCP sequence-range reconciliation
+        # ------------------------------------------------------------
+
+        print()
+        print("TCP Sequence-Range Reconciliation")
+        print("-" * 72)
+
+        print(
+            f"Reconciled A observations: "
+            f"{ranges.reconciled_a_count:>10}"
+        )
+
+        print(
+            f"Reconciled B observations: "
+            f"{ranges.reconciled_b_count:>10}"
+        )
+
+        print(
+            f"Unresolved A observations: "
+            f"{ranges.unresolved_a_count:>10}"
+        )
+
+        print(
+            f"Unresolved B observations: "
+            f"{ranges.unresolved_b_count:>10}"
+        )
+
+        # ------------------------------------------------------------
+        # Reordering
+        # ------------------------------------------------------------
+
+        print()
+        print("Cross-Capture Reordering")
+        print("-" * 72)
+
+        print(
+            f"Directional TCP flows analyzed: "
+            f"{reordering.flows_analyzed}"
+        )
+
+        print(
+            f"Matched packets analyzed:       "
+            f"{reordering.matched_packets}"
+        )
+
+        print(
+            f"Packets with rank change:        "
+            f"{reordering.packets_with_rank_change}"
+        )
+
+        print(
+            f"Rank-change rate:                "
+            f"{reordering.rank_change_rate * 100:.3f}%"
+        )
+
+        print(
+            f"Ordering inversions:             "
+            f"{reordering.inversion_count}"
+        )
+
+        reordered_flows = [
+            result
+            for result in reordering.flow_results
+            if result.inversion_count > 0
+        ]
+
+        if reordered_flows:
+            print()
+            print("Flows with observed order changes:")
+
+            for result in reordered_flows[:10]:
+                print(
+                    f"  "
+                    f"{result.flow.src_ip}:"
+                    f"{result.flow.src_port}"
+                    f" -> "
+                    f"{result.flow.dst_ip}:"
+                    f"{result.flow.dst_port}"
+                    f" | packets="
+                    f"{result.matched_packets}"
+                    f" rank_changed="
+                    f"{result.packets_with_rank_change}"
+                    f" inversions="
+                    f"{result.inversion_count}"
+                )
+
+        # ------------------------------------------------------------
+        # Interpretation guardrails
         # ------------------------------------------------------------
 
         print()
         print("Interpretation")
-        print("-" * 60)
+        print("-" * 72)
+
         print(
-            "Only-at-A and only-at-B observations are not automatically "
+            "Exact unmatched observations are not automatically "
             "classified as packet loss or duplication."
         )
+
         print(
-            "Capture boundaries, capture loss, offload behavior, and "
-            "packet transformations must also be considered."
+            "Sequence-range reconciliation accounts for some "
+            "segmentation/coalescing differences between capture points."
         )
+
         print(
-            "Clock normalization and higher-level cross-point findings "
-            "remain future analysis stages."
+            "Interior unresolved observations are generally stronger "
+            "diagnostic evidence than capture-boundary observations."
+        )
+
+        print(
+            "Observed timestamp deltas are not assumed to be true "
+            "one-way network delay unless capture clocks are aligned."
         )
 
         # ------------------------------------------------------------
-        # Sample unmatched A packets
+        # Sample unresolved packets
         # ------------------------------------------------------------
 
-        if comparison.only_a:
+        if ranges.unresolved_a:
             print()
-            print("Sample packets observed only at A")
-            print("-" * 60)
+            print("Sample unresolved observations at A")
+            print("-" * 72)
 
-            for packet in comparison.only_a[:10]:
+            for packet in ranges.unresolved_a[:10]:
                 print(
                     f"frame={packet.frame_number} "
                     f"time={packet.timestamp:.6f} "
-                    f"{packet.src_ip}:{packet.src_port} -> "
-                    f"{packet.dst_ip}:{packet.dst_port} "
+                    f"{packet.src_ip}:"
+                    f"{packet.src_port} -> "
+                    f"{packet.dst_ip}:"
+                    f"{packet.dst_port} "
                     f"seq={packet.tcp_seq} "
                     f"ack={packet.tcp_ack} "
                     f"len={packet.payload_length}"
                 )
 
-        # ------------------------------------------------------------
-        # Sample unmatched B packets
-        # ------------------------------------------------------------
-
-        if comparison.only_b:
+        if ranges.unresolved_b:
             print()
-            print("Sample packets observed only at B")
-            print("-" * 60)
+            print("Sample unresolved observations at B")
+            print("-" * 72)
 
-            for packet in comparison.only_b[:10]:
+            for packet in ranges.unresolved_b[:10]:
                 print(
                     f"frame={packet.frame_number} "
                     f"time={packet.timestamp:.6f} "
-                    f"{packet.src_ip}:{packet.src_port} -> "
-                    f"{packet.dst_ip}:{packet.dst_port} "
+                    f"{packet.src_ip}:"
+                    f"{packet.src_port} -> "
+                    f"{packet.dst_ip}:"
+                    f"{packet.dst_port} "
                     f"seq={packet.tcp_seq} "
                     f"ack={packet.tcp_ack} "
                     f"len={packet.payload_length}"

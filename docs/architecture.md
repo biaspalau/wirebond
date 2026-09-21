@@ -1,243 +1,137 @@
 # WireBond Architecture
 
-## Overview
+## 1. Overview
 
-WireBond is an evidence-grounded packet-analysis platform supporting:
+WireBond is an evidence-grounded packet-capture analysis framework for
+network and security investigations.
 
-1. single-capture analysis;
-2. multi-capture packet correlation;
-3. protocol and performance analysis;
-4. reliability and operational-security diagnostics.
+The system is designed to analyze one or two PCAP/PCAPNG files using
+TShark as the packet-decoding engine and a deterministic Python analysis
+pipeline for:
 
----
+- packet normalization;
+- TCP flow reconstruction;
+- cross-capture packet correlation;
+- timing analysis;
+- packet-loss evidence;
+- duplication evidence;
+- reordering evidence;
+- TCP health indicators;
+- segmentation/coalescing reconciliation;
+- higher-level ranked findings.
 
-# Single-Capture Pipeline
+WireBond separates packet evidence from interpretation.
 
-    PCAP / PCAPNG
-          |
-          v
-    TShark Decoder
-          |
-          v
-    Protocol Layers
-          |
-          v
-    Normalized Packet Records
-          |
-          v
-    Flow Reconstruction
-          |
-          v
-    Protocol Analyzers
-          |
-          v
-    Evidence Ledger
-          |
-          v
-    Correlation Engine
-          |
-          v
-    Ranked Findings
+The deterministic engine is responsible for producing packet-level facts
+and structured evidence. AI, when used, operates only on those structured
+results and is not treated as a source of packet truth.
 
 ---
 
-# Multi-Capture Pipeline
+## 2. Design Goals
 
-             Capture A
-                 |
-                 v
-          TShark Decoder
-                 |
-                 v
-          Packet Records
-                 |
-                 |
-                 v
-          Packet Matcher
-                 ^
-                 |
-                 |
-          Packet Records
-                 ^
-                 |
-          TShark Decoder
-                 ^
-                 |
-             Capture B
+WireBond is designed around the following goals:
 
-The Packet Matcher produces matched and unmatched observations.
+1. Produce repeatable analysis from PCAP/PCAPNG files.
+2. Preserve packet-level evidence and frame references.
+3. Distinguish directly observed facts from inferred conclusions.
+4. Support both single-capture and dual-capture workflows.
+5. Avoid treating every unmatched packet as proven network loss.
+6. Support segmentation changes between capture points.
+7. Handle retransmissions and repeated packet fingerprints safely.
+8. Analyze timing separately from packet identity.
+9. Support multiple simultaneous network impairments.
+10. Produce results that can be validated manually in Wireshark/TShark.
+11. Keep AI explanation non-authoritative and grounded in deterministic
+    WireBond evidence.
 
 ---
 
-# Packet Correlation
+## 3. High-Level Architecture
 
-Packets must not be matched by:
-
-- frame number;
-- capture timestamp alone.
-
-Instead, packet fingerprints use stable network and transport attributes
-where available.
-
-For TCP this may include:
-
-- protocol
-- source address
-- destination address
-- source port
-- destination port
-- TCP sequence number
-- TCP acknowledgement number
-- TCP flags
-- payload length
-- IP identification where appropriate
-
----
-
-# Clock Normalization
-
-Two capture systems may have different clocks.
-
-WireBond will eventually estimate the relative time offset using packets
-successfully identified in both captures.
-
-For matched packet P:
-
-    delta(P) = timestamp_B(P) - timestamp_A(P)
-
-A robust estimate across many matched packets can be used to calculate
-capture-clock offset.
-
-Initial MVP assumes approximately constant clock offset.
-
-Clock drift is a future enhancement.
-
----
-
-# Cross-Point Evidence
-
-Examples include:
-
-    PACKET_MISSING_AT_B
-    PACKET_MISSING_AT_A
-    TRANSIT_DELAY_SPIKE
-    PACKET_REORDERED
-    PACKET_DUPLICATED
-    DSCP_CHANGED
-    MPLS_TC_CHANGED
-    TTL_DELTA_ANOMALY
-    ENCAPSULATION_CHANGED
-
-These evidence objects may contribute to higher-level findings.
-
-Example:
-
-    PACKET_MISSING_AT_B
-              |
-              |
-    RETRANSMISSION_OBSERVED
-              |
-              v
-       Probable Packet Loss
-
----
-
-# Protocol Stack Model
-
-WireBond preserves ordered protocol layers.
-
-Example:
-
-    Layer 0: Ethernet
-    Layer 1: MPLS
-    Layer 2: MPLS
-    Layer 3: IPv4
-    Layer 4: TCP
-
-or:
-
-    Layer 0: Ethernet
-    Layer 1: IPv6
-    Layer 2: IPv4
-    Layer 3: TCP
-
-This prevents the analysis engine from assuming a flat packet structure.
-
----
-
-# Control-Plane Extensions
-
-The architecture supports future analyzers for:
-
-## BGP
-
-Potential evidence:
-
-- OPEN
-- KEEPALIVE
-- UPDATE
-- WITHDRAW
-- NOTIFICATION
-- hold-timer failure
-- session reset
-- route churn
-
-## MPLS
-
-Potential evidence:
-
-- label-stack changes
-- MPLS TTL changes
-- traffic-class changes
-- unexpected stack depth
-- label disappearance
-- inner-packet behavior
-
----
-
-# Evidence Principle
-
-WireBond distinguishes observation from inference.
-
-## Observed
-
-Examples:
-
-- TCP retransmission
-- duplicate ACK
-- TCP reset
-- TTL value
-- MPLS label
-- DSCP value
-- packet visible at Capture A
-- packet absent at Capture B
-
-## Inferred
-
-Examples:
-
-- probable packet loss
-- likely receiver bottleneck
-- possible routing anomaly
-- probable packet remarking
-- suspicious scanning behavior
-
-Findings must be traceable to supporting Evidence objects.
-
----
-
-# AI Trust Boundary
-
-The deterministic analysis engine is authoritative for packet observations.
-
-AI-generated explanations may summarize structured findings but may not
-create packet evidence.
-
-AI is therefore downstream from:
-
-    packet parsing
-    flow reconstruction
-    evidence generation
-    correlation
-
-and not a replacement for them.
+```text
+                   +----------------------+
+                   |   PCAP / PCAPNG A    |
+                   +----------+-----------+
+                              |
+                              v
+                    +-------------------+
+                    |   TShark Reader   |
+                    +---------+---------+
+                              |
+                              v
+                    +-------------------+
+                    |  PacketRecord[]   |
+                    +---------+---------+
+                              |
+                              |
+                              |                 +----------------------+
+                              |                 |   PCAP / PCAPNG B    |
+                              |                 +----------+-----------+
+                              |                            |
+                              |                            v
+                              |                  +-------------------+
+                              |                  |   TShark Reader   |
+                              |                  +---------+---------+
+                              |                            |
+                              |                            v
+                              |                  +-------------------+
+                              |                  |  PacketRecord[]   |
+                              |                  +---------+---------+
+                              |                            |
+                              +-------------+--------------+
+                                            |
+                                            v
+                              +-----------------------------+
+                              | Exact Packet Correlation    |
+                              | fingerprint -> candidates   |
+                              +-------------+---------------+
+                                            |
+                         +------------------+------------------+
+                         |                                     |
+                         v                                     v
+               +-------------------+                 +-------------------+
+               | Exact Matched     |                 | Exact Unmatched   |
+               | Packets           |                 | A / B             |
+               +---------+---------+                 +---------+---------+
+                         |                                     |
+                         |                                     v
+                         |                         +-----------------------+
+                         |                         | TCP Sequence-Range    |
+                         |                         | Reconciliation        |
+                         |                         +-----------+-----------+
+                         |                                     |
+                         |                          +----------+----------+
+                         |                          |                     |
+                         |                          v                     v
+                         |                   +-------------+      +-------------+
+                         |                   | Reconciled  |      | Unresolved  |
+                         |                   | Segmentation|      | Observations|
+                         |                   +-------------+      +-------------+
+                         |
+                         +-----------------------+
+                                                 |
+                                                 v
+                            +-----------------------------------+
+                            | Evidence Analysis                 |
+                            |                                   |
+                            | - directional timing              |
+                            | - timing distribution             |
+                            | - capture-boundary proximity      |
+                            | - packet-order changes            |
+                            | - retransmission indicators       |
+                            | - flow-control indicators         |
+                            | - unresolved sequence coverage    |
+                            +----------------+------------------+
+                                             |
+                                             v
+                              +------------------------------+
+                              | Structured Evidence /        |
+                              | Diagnostic Findings          |
+                              +--------------+---------------+
+                                             |
+                                             v
+                              +------------------------------+
+                              | Optional AI Explanation      |
+                              | Evidence-grounded only       |
+                              +------------------------------+
