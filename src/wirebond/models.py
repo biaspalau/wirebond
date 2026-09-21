@@ -208,6 +208,42 @@ class ComparisonSession:
 
 
 @dataclass
+class PacketComparisonResult:
+    """Result of packet-level correlation between two captures."""
+
+    matched: list[MatchedPacket] = field(default_factory=list)
+    only_a: list[PacketRecord] = field(default_factory=list)
+    only_b: list[PacketRecord] = field(default_factory=list)
+
+    eligible_a: int = 0
+    eligible_b: int = 0
+
+    skipped_a: int = 0
+    skipped_b: int = 0
+
+    attributes: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def matched_count(self) -> int:
+        return len(self.matched)
+
+    @property
+    def only_a_count(self) -> int:
+        return len(self.only_a)
+
+    @property
+    def only_b_count(self) -> int:
+        return len(self.only_b)
+
+    @property
+    def match_rate_a(self) -> float:
+        if self.eligible_a == 0:
+            return 0.0
+
+        return self.matched_count / self.eligible_a
+
+
+@dataclass
 class Evidence:
     evidence_id: str
     evidence_type: str

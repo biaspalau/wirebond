@@ -6,11 +6,15 @@ import argparse
 from pathlib import Path
 
 from wirebond.analysis.host_summary import build_host_summary
+from wirebond.analysis.matching import (
+    compare_packets,
+    fingerprint_count_differences,
+)
 from wirebond.config import AnalysisConfig, validate_ip
 from wirebond.doctor import run_doctor
 from wirebond.ingest.tshark import TsharkError, TsharkReader
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 
 def argparse_ip(value: str) -> str:
@@ -56,26 +60,26 @@ def print_summary(
     print()
     print("WireBond Analysis")
     print("=" * 60)
-    print(f"Capture:              {capture}")
-    print(f"Total capture packets:{total_packets:>10}")
-    print(f"Capture duration:     {duration_seconds:>9.3f} s")
+    print(f"Capture:               {capture}")
+    print(f"Total capture packets: {total_packets:>10}")
+    print(f"Capture duration:      {duration_seconds:>9.3f} s")
 
     if target_ip:
-        print("Analysis scope:        host")
-        print(f"Target IP:             {target_ip}")
+        print("Analysis scope:         host")
+        print(f"Target IP:              {target_ip}")
     else:
-        print("Analysis scope:        global")
+        print("Analysis scope:         global")
 
-    print(f"Packets analyzed:     {summary.packet_count:>10}")
+    print(f"Packets analyzed:      {summary.packet_count:>10}")
 
     print()
     print("Traffic")
     print("-" * 60)
-    print(f"TCP packets:          {summary.tcp_packets:>10}")
-    print(f"UDP packets:          {summary.udp_packets:>10}")
-    print(f"ICMP packets:         {summary.icmp_packets:>10}")
-    print(f"Other packets:        {summary.other_packets:>10}")
-    print(f"TCP connections:      {summary.tcp_connections:>10}")
+    print(f"TCP packets:           {summary.tcp_packets:>10}")
+    print(f"UDP packets:           {summary.udp_packets:>10}")
+    print(f"ICMP packets:          {summary.icmp_packets:>10}")
+    print(f"Other packets:         {summary.other_packets:>10}")
+    print(f"TCP connections:       {summary.tcp_connections:>10}")
 
     if target_ip:
         print()
@@ -91,17 +95,20 @@ def print_summary(
     print()
     print("TCP Observations")
     print("-" * 60)
-    print(f"Retransmissions:      {summary.retransmissions:>10}")
-    print(f"Fast retransmissions: {summary.fast_retransmissions:>10}")
-    print(f"Out-of-order:         {summary.out_of_order:>10}")
-    print(f"Duplicate ACKs:       {summary.duplicate_acks:>10}")
-    print(f"Lost-segment flags:   {summary.lost_segments:>10}")
-    print(f"Zero Window:          {summary.zero_windows:>10}")
-    print(f"Window Full:          {summary.window_full:>10}")
-    print(f"TCP resets:           {summary.resets:>10}")
+    print(f"Retransmissions:       {summary.retransmissions:>10}")
+    print(f"Fast retransmissions:  {summary.fast_retransmissions:>10}")
+    print(f"Out-of-order:          {summary.out_of_order:>10}")
+    print(f"Duplicate ACKs:        {summary.duplicate_acks:>10}")
+    print(f"Lost-segment flags:    {summary.lost_segments:>10}")
+    print(f"Zero Window:           {summary.zero_windows:>10}")
+    print(f"Window Full:           {summary.window_full:>10}")
+    print(f"TCP resets:            {summary.resets:>10}")
 
 
-def analyze_capture(path: str, target_ip: str | None) -> int:
+def analyze_capture(
+    path: str,
+    target_ip: str | None,
+) -> int:
     """Analyze one packet capture."""
     try:
         capture = validate_capture_path(path)
@@ -149,13 +156,14 @@ def compare_captures(
     path_b: str,
     target_ip: str | None,
 ) -> int:
-    """Load two captures using a common analysis scope."""
+    """Compare two captures using a common analysis scope."""
     try:
         capture_a = validate_capture_path(path_a)
         capture_b = validate_capture_path(path_b)
 
         reader = TsharkReader()
 
+        # Validate both captures before parsing them.
         for capture in (capture_a, capture_b):
             validation = reader.validate(capture)
 
@@ -163,8 +171,13 @@ def compare_captures(
                 print(f"ERROR: {capture}: {validation.message}")
                 return 2
 
+            if validation.empty:
+                print(f"ERROR: Capture is empty: {capture}")
+                return 2
+
         config = AnalysisConfig(target_ip=target_ip)
 
+        # Parse Capture A.
         packets_a = list(
             reader.read_packets(
                 capture_a,
@@ -173,6 +186,7 @@ def compare_captures(
             )
         )
 
+        # Parse Capture B using the same analysis scope.
         packets_b = list(
             reader.read_packets(
                 capture_b,
@@ -195,10 +209,142 @@ def compare_captures(
         print(f"Packets at A: {len(packets_a)}")
         print(f"Packets at B: {len(packets_b)}")
 
+        # ------------------------------------------------------------
+        # Packet correlation
+        # ------------------------------------------------------------
+
+        comparison = compare_packets(
+            packets_a,
+            packets_b,
+        )
+
         print()
-        print("Packet correlation:      Not implemented yet")
-        print("Clock normalization:     Not implemented yet")
-        print("Cross-point findings:    Not implemented yet")
+        print("Packet Correlation")
+        print("-" * 60)
+        print(f"Eligible TCP packets A: {comparison.eligible_a:>10}")
+        print(f"Eligible TCP packets B: {comparison.eligible_b:>10}")
+        print(f"Matched packets:        {comparison.matched_count:>10}")
+        print(f"Only at A:              {comparison.only_a_count:>10}")
+        print(f"Only at B:              {comparison.only_b_count:>10}")
+        print(
+            f"Match rate A -> B:      "
+            f"{comparison.match_rate_a * 100:>9.2f}%"
+        )
+
+        # Add reverse coverage so the report is not biased toward A.
+        if comparison.eligible_b > 0:
+            match_rate_b = (
+                comparison.matched_count / comparison.eligible_b
+            )
+
+            print(
+                f"Match rate B -> A:      "
+                f"{match_rate_b * 100:>9.2f}%"
+            )
+
+        median_delta = comparison.attributes.get(
+            "median_timestamp_delta_seconds"
+        )
+
+        if isinstance(median_delta, (int, float)):
+            print(
+                f"Median timestamp delta: "
+                f"{median_delta * 1000:>9.3f} ms"
+            )
+
+        # ------------------------------------------------------------
+        # Fingerprint multiplicity
+        # ------------------------------------------------------------
+
+        differences = fingerprint_count_differences(
+            packets_a,
+            packets_b,
+        )
+
+        extra_at_a = 0
+        extra_at_b = 0
+
+        for count_a, count_b in differences.values():
+            if count_a > count_b:
+                extra_at_a += count_a - count_b
+            elif count_b > count_a:
+                extra_at_b += count_b - count_a
+
+        print()
+        print("Fingerprint Multiplicity")
+        print("-" * 60)
+        print(
+            f"Fingerprints with count differences: "
+            f"{len(differences):>10}"
+        )
+        print(
+            f"Extra observations at A:             "
+            f"{extra_at_a:>10}"
+        )
+        print(
+            f"Extra observations at B:             "
+            f"{extra_at_b:>10}"
+        )
+
+        # ------------------------------------------------------------
+        # Interpretation
+        # ------------------------------------------------------------
+
+        print()
+        print("Interpretation")
+        print("-" * 60)
+        print(
+            "Only-at-A and only-at-B observations are not automatically "
+            "classified as packet loss or duplication."
+        )
+        print(
+            "Capture boundaries, capture loss, offload behavior, and "
+            "packet transformations must also be considered."
+        )
+        print(
+            "Clock normalization and higher-level cross-point findings "
+            "remain future analysis stages."
+        )
+
+        # ------------------------------------------------------------
+        # Sample unmatched A packets
+        # ------------------------------------------------------------
+
+        if comparison.only_a:
+            print()
+            print("Sample packets observed only at A")
+            print("-" * 60)
+
+            for packet in comparison.only_a[:10]:
+                print(
+                    f"frame={packet.frame_number} "
+                    f"time={packet.timestamp:.6f} "
+                    f"{packet.src_ip}:{packet.src_port} -> "
+                    f"{packet.dst_ip}:{packet.dst_port} "
+                    f"seq={packet.tcp_seq} "
+                    f"ack={packet.tcp_ack} "
+                    f"len={packet.payload_length}"
+                )
+
+        # ------------------------------------------------------------
+        # Sample unmatched B packets
+        # ------------------------------------------------------------
+
+        if comparison.only_b:
+            print()
+            print("Sample packets observed only at B")
+            print("-" * 60)
+
+            for packet in comparison.only_b[:10]:
+                print(
+                    f"frame={packet.frame_number} "
+                    f"time={packet.timestamp:.6f} "
+                    f"{packet.src_ip}:{packet.src_port} -> "
+                    f"{packet.dst_ip}:{packet.dst_port} "
+                    f"seq={packet.tcp_seq} "
+                    f"ack={packet.tcp_ack} "
+                    f"len={packet.payload_length}"
+                )
 
         return 0
 
@@ -227,6 +373,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="Check the WireBond environment",
     )
 
+    # ------------------------------------------------------------
+    # analyze
+    # ------------------------------------------------------------
+
     analyze_parser = subparsers.add_parser(
         "analyze",
         help="Analyze a single capture",
@@ -245,6 +395,10 @@ def build_parser() -> argparse.ArgumentParser:
             "in either direction"
         ),
     )
+
+    # ------------------------------------------------------------
+    # compare
+    # ------------------------------------------------------------
 
     compare_parser = subparsers.add_parser(
         "compare",
