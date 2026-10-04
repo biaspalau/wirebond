@@ -1,0 +1,224 @@
+========================================================================================
+delay_100ms_001
+========================================================================================
+Exact matched:             2551
+Exact only A:              0
+Exact only B:              10
+Reconciled A:              0
+Reconciled B:              0
+Final unresolved A:        0
+Final unresolved B:        10
+Interior unresolved A:     0
+Interior unresolved B:     0
+Boundary unresolved A:     0
+Boundary unresolved B:     10
+Median delta ms:           100.14486312866211
+P95 delta ms:              100.22890567779541
+IQR delta ms:              0.0896453857421875
+Stddev delta ms:           38.39067085680803
+Reordered packets:         12
+Ordering inversions:       8
+Reorder rank-change rate:  0.4704%
+Findings:
+  reordering                score=4 strength=moderate
+  latency                   score=3 strength=moderate
+
+========================================================================================
+duplicate_5pct_001
+========================================================================================
+Exact matched:             1186
+Exact only A:              0
+Exact only B:              33
+Reconciled A:              0
+Reconciled B:              0
+Final unresolved A:        0
+Final unresolved B:        33
+Interior unresolved A:     0
+Interior unresolved B:     33
+Boundary unresolved A:     0
+Boundary unresolved B:     0
+Median delta ms:           0.00286102294921875
+P95 delta ms:              0.09584426879882812
+IQR delta ms:              0.02193450927734375
+Stddev delta ms:           0.03705084475915961
+Reordered packets:         0
+Ordering inversions:       0
+Reorder rank-change rate:  0.0000%
+Findings:
+  duplication               score=5 strength=moderate
+
+========================================================================================
+loss_2pct_001
+========================================================================================
+Exact matched:             8810
+Exact only A:              598
+Exact only B:              0
+Reconciled A:              0
+Reconciled B:              0
+Final unresolved A:        598
+Final unresolved B:        0
+Interior unresolved A:     549
+Interior unresolved B:     0
+Boundary unresolved A:     49
+Boundary unresolved B:     0
+Median delta ms:           0.0021457672119140625
+P95 delta ms:              0.025033950805664062
+IQR delta ms:              0.007867813110351562
+Stddev delta ms:           0.020381086857233697
+Reordered packets:         7
+Ordering inversions:       4
+Reorder rank-change rate:  0.0795%
+Findings:
+  packet_disappearance      score=3 strength=moderate
+  reordering                score=3 strength=moderate
+
+========================================================================================
+mix_loss_5pct_delay_250ms_001
+========================================================================================
+Exact matched:             918
+Exact only A:              31
+Exact only B:              0
+Reconciled A:              0
+Reconciled B:              0
+Final unresolved A:        31
+Final unresolved B:        0
+Interior unresolved A:     25
+Interior unresolved B:     0
+Boundary unresolved A:     6
+Boundary unresolved B:     0
+Median delta ms:           250.10406970977783
+P95 delta ms:              250.2339243888855
+IQR delta ms:              250.17714500427246
+Stddev delta ms:           121.03066580667499
+Reordered packets:         15
+Ordering inversions:       11
+Reorder rank-change rate:  1.6340%
+Findings:
+  reordering                score=4 strength=moderate
+  latency                   score=3 strength=moderate
+  packet_disappearance      score=3 strength=moderate
+
+========================================================================================
+mix_loss_5pct_jitter_25ms_001
+========================================================================================
+Exact matched:             2482
+Exact only A:              77
+Exact only B:              1
+Reconciled A:              0
+Reconciled B:              0
+Final unresolved A:        77
+Final unresolved B:        1
+Interior unresolved A:     75
+Interior unresolved B:     0
+Boundary unresolved A:     2
+Boundary unresolved B:     1
+Median delta ms:           26.829957962036133
+P95 delta ms:              71.1907148361206
+IQR delta ms:              52.20150947570801
+Stddev delta ms:           27.58218165901919
+Reordered packets:         775
+Ordering inversions:       726
+Reorder rank-change rate:  31.2248%
+Findings:
+  reordering                score=4 strength=moderate
+  latency                   score=3 strength=moderate
+  packet_disappearance      score=1 strength=weak
+
+========================================================================================
+mix_rate_1mbps_delay_50ms_001
+========================================================================================
+Exact matched:             1722
+Exact only A:              122
+Exact only B:              301
+Reconciled A:              75
+Reconciled B:              301
+Final unresolved A:        47
+Final unresolved B:        0
+Interior unresolved A:     44
+Interior unresolved B:     0
+Boundary unresolved A:     3
+Boundary unresolved B:     0
+Median delta ms:           0.0020265579223632812
+P95 delta ms:              72.58415222167969
+IQR delta ms:              60.48792600631714
+Stddev delta ms:           31.42852191783259
+Reordered packets:         0
+Ordering inversions:       0
+Reorder rank-change rate:  0.0000%
+Findings:
+  packet_disappearance      score=3 strength=moderate
+
+========================================================================================
+mix_reorder_10pct_loss_5pct_001
+========================================================================================
+Exact matched:             4666
+Exact only A:              146
+Exact only B:              0
+Reconciled A:              0
+Reconciled B:              0
+Final unresolved A:        146
+Final unresolved B:        0
+Interior unresolved A:     143
+Interior unresolved B:     0
+Boundary unresolved A:     3
+Boundary unresolved B:     0
+Median delta ms:           20.084142684936523
+P95 delta ms:              20.19500732421875
+IQR delta ms:              20.138978958129883
+Stddev delta ms:           9.655001751429825
+Reordered packets:         11
+Ordering inversions:       8
+Reorder rank-change rate:  0.2357%
+Findings:
+  reordering                score=4 strength=moderate
+  packet_disappearance      score=3 strength=moderate
+  latency                   score=2 strength=weak
+
+========================================================================================
+normal_001
+========================================================================================
+Exact matched:             1036
+Exact only A:              0
+Exact only B:              1
+Reconciled A:              0
+Reconciled B:              0
+Final unresolved A:        0
+Final unresolved B:        1
+Interior unresolved A:     0
+Interior unresolved B:     0
+Boundary unresolved A:     0
+Boundary unresolved B:     1
+Median delta ms:           0.0030994415283203125
+P95 delta ms:              0.09131431579589844
+IQR delta ms:              0.029325485229492188
+Stddev delta ms:           0.03825837598639112
+Reordered packets:         0
+Ordering inversions:       0
+Reorder rank-change rate:  0.0000%
+Findings:
+  insufficient_evidence     score=0 strength=weak
+
+========================================================================================
+reorder_10pct_001
+========================================================================================
+Exact matched:             1550
+Exact only A:              0
+Exact only B:              1
+Reconciled A:              0
+Reconciled B:              0
+Final unresolved A:        0
+Final unresolved B:        1
+Interior unresolved A:     0
+Interior unresolved B:     0
+Boundary unresolved A:     0
+Boundary unresolved B:     1
+Median delta ms:           20.092010498046875
+P95 delta ms:              20.207059383392334
+IQR delta ms:              20.132780075073242
+Stddev delta ms:           8.921292786315405
+Reordered packets:         9
+Ordering inversions:       7
+Reorder rank-change rate:  0.5806%
+Findings:
+  reordering                score=4 strength=moderate
+  latency                   score=2 strength=weak

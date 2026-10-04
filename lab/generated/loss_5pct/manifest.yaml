@@ -1,6 +1,6 @@
 scenario:
-  id: loss_5prc
-  timestamp: "2026-09-17T04:05:21Z"
+  id: loss_5pct
+  timestamp: "2026-10-04T16:35:56Z"
 
 classification:
   fault_class: single
@@ -9,7 +9,7 @@ faults:
   - type: loss
     parameters:
       - value: 5
-        unit: prc
+        unit: pct
 
 traffic:
   ping:
@@ -24,8 +24,8 @@ traffic:
     rate_mbps: 10
 
 capture:
-  client_pcap: capture_A_loss_5prc.pcap
-  server_pcap: capture_B_loss_5prc.pcap
+  client_pcap: capture_A_loss_5pct.pcap
+  server_pcap: capture_B_loss_5pct.pcap
 
 expected:
   primary_finding: loss

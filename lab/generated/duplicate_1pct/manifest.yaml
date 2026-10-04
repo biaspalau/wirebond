@@ -1,6 +1,6 @@
 scenario:
   id: duplicate_1pct
-  timestamp: "2026-09-17T03:55:23Z"
+  timestamp: "2026-10-04T16:29:21Z"
 
 classification:
   fault_class: single

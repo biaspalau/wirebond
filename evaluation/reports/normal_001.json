@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "capture_a": "lab/generated/normal/capture_A_normal_1.pcap",
+    "capture_b": "lab/generated/normal/capture_B_normal_1.pcap",
+    "target_ip": "10.10.2.2",
+    "exact_matched": 1036,
+    "exact_only_a": 0,
+    "exact_only_b": 1,
+    "eligible_a": 1036,
+    "eligible_b": 1037,
+    "unresolved_a": 0,
+    "unresolved_b": 1,
+    "reconciled_a": 0,
+    "reconciled_b": 0,
+    "interior_unresolved_a": 0,
+    "interior_unresolved_b": 0,
+    "boundary_unresolved_a": 0,
+    "boundary_unresolved_b": 1,
+    "median_delta_ms": 0.0030994415283203125,
+    "mean_delta_ms": 0.014233313011846948,
+    "stddev_delta_ms": 0.03825837598639112,
+    "p25_delta_ms": -0.003814697265625,
+    "p75_delta_ms": 0.025510787963867188,
+    "p95_delta_ms": 0.09131431579589844,
+    "iqr_delta_ms": 0.029325485229492188,
+    "min_delta_ms": -0.07319450378417969,
+    "max_delta_ms": 0.5249977111816406,
+    "reordered_packets": 0,
+    "reordering_inversions": 0,
+    "directions": [
+      {
+        "src_ip": "10.10.1.2",
+        "dst_ip": "10.10.2.2",
+        "matched": 649,
+        "only_a": 0,
+        "only_b": 0,
+        "median_delta_ms": 0.013113021850585938
+      },
+      {
+        "src_ip": "10.10.2.2",
+        "dst_ip": "10.10.1.2",
+        "matched": 387,
+        "only_a": 0,
+        "only_b": 1,
+        "median_delta_ms": -0.014066696166992188
+      }
+    ]
+  },
+  "findings": [
+    {
+      "category": "insufficient_evidence",
+      "title": "Insufficient evidence for a strong finding",
+      "score": 0,
+      "strength": "weak",
+      "summary": "The available observations do not currently support a stronger deterministic hypothesis.",
+      "supporting_evidence": [],
+      "weakening_evidence": [],
+      "alternative_explanations": [],
+      "recommended_checks": [
+        "Collect more traffic.",
+        "Verify both capture points observe the intended path.",
+        "Inspect additional TCP flows."
+      ]
+    }
+  ]
+}

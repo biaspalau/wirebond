@@ -120,3 +120,102 @@ def test_small_relative_timing_variation_is_not_latency() -> None:
         findings[0].category
         == FindingCategory.INSUFFICIENT_EVIDENCE
     )
+def test_loss_jitter_small_reverse_residual_keeps_strong_disappearance() -> None:
+    """A tiny B-side residual should not erase strong A-side evidence."""
+
+    findings = generate_findings(
+        base_context(
+            unresolved_a=77,
+            unresolved_b=1,
+            interior_unresolved_a=75,
+            interior_unresolved_b=0,
+            boundary_unresolved_a=2,
+            boundary_unresolved_b=1,
+            median_delta_ms=0.01,
+            p95_delta_ms=0.02,
+        )
+    )
+
+    disappearance = next(
+        finding
+        for finding in findings
+        if (
+            finding.category
+            == FindingCategory.PACKET_DISAPPEARANCE
+        )
+    )
+
+    assert disappearance.score == 5
+
+
+def test_small_boundary_fraction_does_not_penalize_loss() -> None:
+    """A small boundary minority should not materially weaken loss."""
+
+    findings = generate_findings(
+        base_context(
+            unresolved_a=100,
+            unresolved_b=0,
+            interior_unresolved_a=92,
+            boundary_unresolved_a=8,
+        )
+    )
+
+    disappearance = next(
+        finding
+        for finding in findings
+        if (
+            finding.category
+            == FindingCategory.PACKET_DISAPPEARANCE
+        )
+    )
+
+    assert disappearance.score == 5
+
+    assert not (
+        disappearance.weakening_evidence
+    )
+
+
+def test_boundary_dominant_unresolved_does_not_create_loss_finding() -> None:
+    """Capture-boundary-only evidence should remain insufficient."""
+
+    findings = generate_findings(
+        base_context(
+            unresolved_a=10,
+            unresolved_b=0,
+            interior_unresolved_a=0,
+            boundary_unresolved_a=10,
+        )
+    )
+
+    assert all(
+        finding.category
+        != FindingCategory.PACKET_DISAPPEARANCE
+        for finding in findings
+    )
+
+
+def test_material_boundary_fraction_weakens_disappearance() -> None:
+    """A substantial boundary fraction should reduce evidence strength."""
+
+    findings = generate_findings(
+        base_context(
+            unresolved_a=10,
+            unresolved_b=0,
+            interior_unresolved_a=7,
+            boundary_unresolved_a=3,
+        )
+    )
+
+    disappearance = next(
+        finding
+        for finding in findings
+        if (
+            finding.category
+            == FindingCategory.PACKET_DISAPPEARANCE
+        )
+    )
+
+    assert (
+        disappearance.weakening_evidence
+    )

@@ -7,7 +7,7 @@ from enum import StrEnum
 from typing import Any
 
 
-class EvidenceType(str, StrEnum):
+class EvidenceType(StrEnum):
     """Type of evidence produced by deterministic WireBond analysis."""
 
     OBSERVATION = "observation"
@@ -16,7 +16,7 @@ class EvidenceType(str, StrEnum):
     CONTRADICTING = "contradicting"
 
 
-class FindingCategory(str, StrEnum):
+class FindingCategory(StrEnum):
     """Initial deterministic finding categories."""
 
     LATENCY = "latency"
@@ -26,7 +26,7 @@ class FindingCategory(str, StrEnum):
     INSUFFICIENT_EVIDENCE = "insufficient_evidence"
 
 
-class EvidenceStrength(str, StrEnum):
+class EvidenceStrength(StrEnum):
     """Human-readable deterministic evidence-strength label."""
 
     WEAK = "weak"

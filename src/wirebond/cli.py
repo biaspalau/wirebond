@@ -17,9 +17,15 @@ from wirebond.analysis.reordering import detect_reordering
 from wirebond.analysis.sequence_ranges import reconcile_sequence_ranges
 from wirebond.config import AnalysisConfig, validate_ip
 from wirebond.doctor import run_doctor
+from wirebond.findings.engine import analyze_snapshot
+from wirebond.findings.snapshot import (
+    ComparisonAnalysisSnapshot,
+    DirectionSnapshot,
+)
 from wirebond.ingest.tshark import TsharkError, TsharkReader
+from wirebond.reporting import write_report
 
-VERSION = "0.4.0"
+VERSION = "0.5.0-dev"
 
 
 def argparse_ip(value: str) -> str:
@@ -160,9 +166,17 @@ def compare_captures(
     path_a: str,
     path_b: str,
     target_ip: str | None,
+    json_output: Path | None = None,
 ) -> int:
-    """Compare two captures using a common analysis scope."""
+    """Compare two captures using a common analysis scope.
 
+    The comparison pipeline performs deterministic packet analysis first.
+
+    If ``json_output`` is provided, WireBond also writes a structured
+    machine-readable report containing normalized comparison measurements,
+    deterministic diagnostic findings, supporting/weakening evidence,
+    alternative explanations, and recommended validation steps.
+    """
     try:
         capture_a = validate_capture_path(path_a)
         capture_b = validate_capture_path(path_b)
@@ -179,25 +193,17 @@ def compare_captures(
             validation = reader.validate(capture)
 
             if not validation.valid:
-                print(
-                    f"ERROR: {capture}: "
-                    f"{validation.message}"
-                )
+                print(f"ERROR: {capture}: {validation.message}")
                 return 2
 
             if validation.empty:
-                print(
-                    f"ERROR: Capture is empty: "
-                    f"{capture}"
-                )
+                print(f"ERROR: Capture is empty: {capture}")
                 return 2
 
         stats_a = reader.scan_stats(capture_a)
         stats_b = reader.scan_stats(capture_b)
 
-        config = AnalysisConfig(
-            target_ip=target_ip
-        )
+        config = AnalysisConfig(target_ip=target_ip)
 
         packets_a = list(
             reader.read_packets(
@@ -230,6 +236,7 @@ def compare_captures(
             comparison.only_b,
         )
 
+        # Exact-stage boundary classification.
         boundary_a = classify_boundaries(
             comparison.only_a,
             capture_start=stats_a.start_time,
@@ -252,6 +259,20 @@ def compare_captures(
             only_b=comparison.only_b,
         )
 
+        # Final unresolved boundary classification.
+        # Findings use post-reconciliation unresolved observations.
+        final_boundary_a = classify_boundaries(
+            ranges.unresolved_a,
+            capture_start=stats_a.start_time,
+            capture_end=stats_a.end_time,
+        )
+
+        final_boundary_b = classify_boundaries(
+            ranges.unresolved_b,
+            capture_start=stats_b.start_time,
+            capture_end=stats_b.end_time,
+        )
+
         differences = fingerprint_count_differences(
             packets_a,
             packets_b,
@@ -262,88 +283,114 @@ def compare_captures(
 
         for count_a, count_b in differences.values():
             if count_a > count_b:
-                extra_at_a += (
-                    count_a - count_b
-                )
+                extra_at_a += count_a - count_b
             elif count_b > count_a:
-                extra_at_b += (
-                    count_b - count_a
-                )
+                extra_at_b += count_b - count_a
 
-        # ------------------------------------------------------------
-        # Header
-        # ------------------------------------------------------------
+        # Normalize deterministic measurements for the findings engine.
+        direction_snapshots = tuple(
+            DirectionSnapshot(
+                src_ip=item.direction.src_ip,
+                dst_ip=item.direction.dst_ip,
+                matched=item.matched,
+                only_a=item.only_a,
+                only_b=item.only_b,
+                median_delta_ms=item.median_delta_ms,
+            )
+            for item in directions
+        )
+
+        snapshot = ComparisonAnalysisSnapshot(
+            capture_a=str(capture_a),
+            capture_b=str(capture_b),
+            target_ip=config.target_ip,
+            exact_matched=comparison.matched_count,
+            exact_only_a=comparison.only_a_count,
+            exact_only_b=comparison.only_b_count,
+            eligible_a=comparison.eligible_a,
+            eligible_b=comparison.eligible_b,
+            unresolved_a=ranges.unresolved_a_count,
+            unresolved_b=ranges.unresolved_b_count,
+            reconciled_a=ranges.reconciled_a_count,
+            reconciled_b=ranges.reconciled_b_count,
+            interior_unresolved_a=final_boundary_a.interior,
+            interior_unresolved_b=final_boundary_b.interior,
+            boundary_unresolved_a=(
+                final_boundary_a.near_start
+                + final_boundary_a.near_end
+            ),
+            boundary_unresolved_b=(
+                final_boundary_b.near_start
+                + final_boundary_b.near_end
+            ),
+            median_delta_ms=timing.median_delta_ms,
+            mean_delta_ms=timing.mean_delta_ms,
+            stddev_delta_ms=timing.stddev_delta_ms,
+            p25_delta_ms=timing.p25_delta_ms,
+            p75_delta_ms=timing.p75_delta_ms,
+            p95_delta_ms=timing.p95_delta_ms,
+            iqr_delta_ms=timing.iqr_delta_ms,
+            min_delta_ms=timing.min_delta_ms,
+            max_delta_ms=timing.max_delta_ms,
+            reordered_packets=(
+                reordering.packets_with_rank_change
+            ),
+            reordering_inversions=(
+                reordering.inversion_count
+            ),
+            directions=direction_snapshots,
+        )
+
+        # Generate deterministic findings. No AI is involved here.
+        investigation_report = analyze_snapshot(
+            snapshot
+        )
 
         print()
         print("WireBond Capture Comparison")
         print("=" * 72)
-
         print(f"Capture A: {capture_a}")
         print(f"Capture B: {capture_b}")
 
         if config.target_ip:
-            print(
-                f"Target IP: {config.target_ip}"
-            )
+            print(f"Target IP: {config.target_ip}")
         else:
             print("Scope: global")
 
-        print(
-            f"Packets at A: "
-            f"{len(packets_a)}"
-        )
-
-        print(
-            f"Packets at B: "
-            f"{len(packets_b)}"
-        )
-
-        # ------------------------------------------------------------
-        # Exact packet correlation
-        # ------------------------------------------------------------
+        print(f"Packets at A: {len(packets_a)}")
+        print(f"Packets at B: {len(packets_b)}")
 
         print()
         print("Exact Packet Correlation")
         print("-" * 72)
-
         print(
             f"Eligible TCP packets A: "
             f"{comparison.eligible_a:>10}"
         )
-
         print(
             f"Eligible TCP packets B: "
             f"{comparison.eligible_b:>10}"
         )
-
         print(
             f"Exact matched packets:  "
             f"{comparison.matched_count:>10}"
         )
-
         print(
             f"Exact only at A:         "
             f"{comparison.only_a_count:>10}"
         )
-
         print(
             f"Exact only at B:         "
             f"{comparison.only_b_count:>10}"
         )
-
         print(
             f"Exact coverage A -> B:   "
             f"{timing.match_rate_a * 100:>9.2f}%"
         )
-
         print(
             f"Exact coverage B -> A:   "
             f"{timing.match_rate_b * 100:>9.2f}%"
         )
-
-        # ------------------------------------------------------------
-        # Timestamp statistics
-        # ------------------------------------------------------------
 
         print()
         print("Observed Timestamp Delta")
@@ -352,225 +399,123 @@ def compare_captures(
         if timing.median_delta_ms is None:
             print("No timing samples available.")
         else:
-            print(
-                f"Median:      "
-                f"{timing.median_delta_ms:>12.3f} ms"
-            )
-
-            print(
-                f"Mean:        "
-                f"{timing.mean_delta_ms:>12.3f} ms"
-            )
-
-            print(
-                f"Std dev:     "
-                f"{timing.stddev_delta_ms:>12.3f} ms"
-            )
-
-            print(
-                f"P25:         "
-                f"{timing.p25_delta_ms:>12.3f} ms"
-            )
-
-            print(
-                f"P75:         "
-                f"{timing.p75_delta_ms:>12.3f} ms"
-            )
-
-            print(
-                f"P95:         "
-                f"{timing.p95_delta_ms:>12.3f} ms"
-            )
-
-            print(
-                f"IQR:         "
-                f"{timing.iqr_delta_ms:>12.3f} ms"
-            )
-
-            print(
-                f"Minimum:     "
-                f"{timing.min_delta_ms:>12.3f} ms"
-            )
-
-            print(
-                f"Maximum:     "
-                f"{timing.max_delta_ms:>12.3f} ms"
-            )
-
-        # ------------------------------------------------------------
-        # Directional statistics
-        # ------------------------------------------------------------
+            print(f"Median:      {timing.median_delta_ms:>12.3f} ms")
+            print(f"Mean:        {timing.mean_delta_ms:>12.3f} ms")
+            print(f"Std dev:     {timing.stddev_delta_ms:>12.3f} ms")
+            print(f"P25:         {timing.p25_delta_ms:>12.3f} ms")
+            print(f"P75:         {timing.p75_delta_ms:>12.3f} ms")
+            print(f"P95:         {timing.p95_delta_ms:>12.3f} ms")
+            print(f"IQR:         {timing.iqr_delta_ms:>12.3f} ms")
+            print(f"Minimum:     {timing.min_delta_ms:>12.3f} ms")
+            print(f"Maximum:     {timing.max_delta_ms:>12.3f} ms")
 
         print()
         print("Directional Correlation")
         print("-" * 72)
 
         if not directions:
-            print(
-                "No directional statistics available."
-            )
+            print("No directional statistics available.")
         else:
             for item in directions:
                 print()
                 print(item.direction)
+                print(f"  Exact matched: {item.matched}")
+                print(f"  Only at A:     {item.only_a}")
+                print(f"  Only at B:     {item.only_b}")
 
-                print(
-                    f"  Exact matched: "
-                    f"{item.matched}"
-                )
-
-                print(
-                    f"  Only at A:     "
-                    f"{item.only_a}"
-                )
-
-                print(
-                    f"  Only at B:     "
-                    f"{item.only_b}"
-                )
-
-                if (
-                    item.median_delta_ms
-                    is not None
-                ):
+                if item.median_delta_ms is not None:
                     print(
                         f"  Median delta:  "
                         f"{item.median_delta_ms:.3f} ms"
                     )
 
-        # ------------------------------------------------------------
-        # Boundary classification
-        # ------------------------------------------------------------
-
         print()
         print("Capture-Boundary Classification")
         print("-" * 72)
-
         print("Only-at-A observations")
-
-        print(
-            f"  Total:       "
-            f"{boundary_a.total}"
-        )
-
-        print(
-            f"  Near start:  "
-            f"{boundary_a.near_start}"
-        )
-
-        print(
-            f"  Near end:    "
-            f"{boundary_a.near_end}"
-        )
-
-        print(
-            f"  Interior:    "
-            f"{boundary_a.interior}"
-        )
+        print(f"  Total:       {boundary_a.total}")
+        print(f"  Near start:  {boundary_a.near_start}")
+        print(f"  Near end:    {boundary_a.near_end}")
+        print(f"  Interior:    {boundary_a.interior}")
 
         print()
-
         print("Only-at-B observations")
-
-        print(
-            f"  Total:       "
-            f"{boundary_b.total}"
-        )
-
-        print(
-            f"  Near start:  "
-            f"{boundary_b.near_start}"
-        )
-
-        print(
-            f"  Near end:    "
-            f"{boundary_b.near_end}"
-        )
-
-        print(
-            f"  Interior:    "
-            f"{boundary_b.interior}"
-        )
-
-        # ------------------------------------------------------------
-        # Exact fingerprint multiplicity
-        # ------------------------------------------------------------
+        print(f"  Total:       {boundary_b.total}")
+        print(f"  Near start:  {boundary_b.near_start}")
+        print(f"  Near end:    {boundary_b.near_end}")
+        print(f"  Interior:    {boundary_b.interior}")
 
         print()
         print("Exact Fingerprint Multiplicity")
         print("-" * 72)
-
         print(
             "Fingerprints with count differences: "
             f"{len(differences):>10}"
         )
-
         print(
             "Extra exact observations at A:       "
             f"{extra_at_a:>10}"
         )
-
         print(
             "Extra exact observations at B:       "
             f"{extra_at_b:>10}"
         )
 
-        # ------------------------------------------------------------
-        # TCP sequence-range reconciliation
-        # ------------------------------------------------------------
-
         print()
         print("TCP Sequence-Range Reconciliation")
         print("-" * 72)
-
         print(
             f"Reconciled A observations: "
             f"{ranges.reconciled_a_count:>10}"
         )
-
         print(
             f"Reconciled B observations: "
             f"{ranges.reconciled_b_count:>10}"
         )
-
         print(
             f"Unresolved A observations: "
             f"{ranges.unresolved_a_count:>10}"
         )
-
         print(
             f"Unresolved B observations: "
             f"{ranges.unresolved_b_count:>10}"
         )
 
-        # ------------------------------------------------------------
-        # Reordering
-        # ------------------------------------------------------------
+        print()
+        print("Final Unresolved Boundary Classification")
+        print("-" * 72)
+        print("Unresolved-at-A observations")
+        print(f"  Total:       {final_boundary_a.total}")
+        print(f"  Near start:  {final_boundary_a.near_start}")
+        print(f"  Near end:    {final_boundary_a.near_end}")
+        print(f"  Interior:    {final_boundary_a.interior}")
+
+        print()
+        print("Unresolved-at-B observations")
+        print(f"  Total:       {final_boundary_b.total}")
+        print(f"  Near start:  {final_boundary_b.near_start}")
+        print(f"  Near end:    {final_boundary_b.near_end}")
+        print(f"  Interior:    {final_boundary_b.interior}")
 
         print()
         print("Cross-Capture Reordering")
         print("-" * 72)
-
         print(
             f"Directional TCP flows analyzed: "
             f"{reordering.flows_analyzed}"
         )
-
         print(
             f"Matched packets analyzed:       "
             f"{reordering.matched_packets}"
         )
-
         print(
             f"Packets with rank change:        "
             f"{reordering.packets_with_rank_change}"
         )
-
         print(
             f"Rank-change rate:                "
             f"{reordering.rank_change_rate * 100:.3f}%"
         )
-
         print(
             f"Ordering inversions:             "
             f"{reordering.inversion_count}"
@@ -602,37 +547,66 @@ def compare_captures(
                     f"{result.inversion_count}"
                 )
 
-        # ------------------------------------------------------------
-        # Interpretation guardrails
-        # ------------------------------------------------------------
-
         print()
         print("Interpretation")
         print("-" * 72)
-
         print(
             "Exact unmatched observations are not automatically "
             "classified as packet loss or duplication."
         )
-
         print(
             "Sequence-range reconciliation accounts for some "
             "segmentation/coalescing differences between capture points."
         )
-
         print(
             "Interior unresolved observations are generally stronger "
             "diagnostic evidence than capture-boundary observations."
         )
-
         print(
             "Observed timestamp deltas are not assumed to be true "
             "one-way network delay unless capture clocks are aligned."
         )
 
-        # ------------------------------------------------------------
-        # Sample unresolved packets
-        # ------------------------------------------------------------
+        print()
+        print("Diagnostic Findings")
+        print("=" * 72)
+
+        for index, finding in enumerate(
+            investigation_report.findings,
+            start=1,
+        ):
+            print()
+            print(f"{index}. {finding.title}")
+            print(f"   Category: {finding.category.value}")
+            print(f"   Evidence strength: {finding.strength.value}")
+            print(f"   Score: {finding.score}")
+            print(f"   Summary: {finding.summary}")
+
+            if finding.supporting_evidence:
+                print("   Supporting evidence:")
+                for evidence in finding.supporting_evidence:
+                    print(
+                        f"     + {evidence.summary} "
+                        f"[weight={evidence.weight}]"
+                    )
+
+            if finding.weakening_evidence:
+                print("   Weakening evidence:")
+                for evidence in finding.weakening_evidence:
+                    print(
+                        f"     - {evidence.summary} "
+                        f"[weight={evidence.weight}]"
+                    )
+
+            if finding.alternative_explanations:
+                print("   Alternative explanations:")
+                for alternative in finding.alternative_explanations:
+                    print(f"     * {alternative}")
+
+            if finding.recommended_checks:
+                print("   Recommended checks:")
+                for check in finding.recommended_checks:
+                    print(f"     -> {check}")
 
         if ranges.unresolved_a:
             print()
@@ -670,6 +644,18 @@ def compare_captures(
                     f"len={packet.payload_length}"
                 )
 
+        if json_output is not None:
+            write_report(
+                investigation_report,
+                json_output,
+            )
+
+            print()
+            print(
+                "JSON report written to: "
+                f"{json_output}"
+            )
+
         return 0
 
     except (ValueError, TsharkError) as exc:
@@ -697,10 +683,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="Check the WireBond environment",
     )
 
-    # ------------------------------------------------------------
-    # analyze
-    # ------------------------------------------------------------
-
     analyze_parser = subparsers.add_parser(
         "analyze",
         help="Analyze a single capture",
@@ -719,10 +701,6 @@ def build_parser() -> argparse.ArgumentParser:
             "in either direction"
         ),
     )
-
-    # ------------------------------------------------------------
-    # compare
-    # ------------------------------------------------------------
 
     compare_parser = subparsers.add_parser(
         "compare",
@@ -747,16 +725,16 @@ def build_parser() -> argparse.ArgumentParser:
             "IPv4 or IPv6 address"
         ),
     )
-    compare_parser.add_argument(
-    "--json-output",
-    type=Path,
-    default=None,
-    help=(
-        "Write deterministic WireBond findings "
-        "and analysis measurements to JSON."
-    ),
 
-)
+    compare_parser.add_argument(
+        "--json-output",
+        type=Path,
+        default=None,
+        help=(
+            "Write deterministic WireBond findings "
+            "and analysis measurements to JSON."
+        ),
+    )
 
     return parser
 
@@ -777,9 +755,10 @@ def main() -> int:
 
     if args.command == "compare":
         return compare_captures(
-            args.capture_a,
-            args.capture_b,
-            args.ip,
+            path_a=args.capture_a,
+            path_b=args.capture_b,
+            target_ip=args.ip,
+            json_output=args.json_output,
         )
 
     parser.print_help()

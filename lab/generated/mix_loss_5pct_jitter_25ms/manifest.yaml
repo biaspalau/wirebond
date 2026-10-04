@@ -1,6 +1,6 @@
 scenario:
   id: mix_loss_5pct_jitter_25ms
-  timestamp: "2026-09-17T04:09:12Z"
+  timestamp: "2026-10-04T16:39:27Z"
 
 classification:
   fault_class: mixed

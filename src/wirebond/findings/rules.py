@@ -165,215 +165,342 @@ def _latency_finding(
         ),
     )
 
-# #=====================================
-
-# def _latency_finding(
-#     context: FindingContext,
-# ) -> Finding | None:
-#     """Evaluate evidence for elevated path delay."""
-
-#     supporting: list[Evidence] = []
-#     weakening: list[Evidence] = []
-
-#     score = 0
-
-#     median_delta = context.median_delta_ms
-
-#     if median_delta is None:
-#         return None
-
-#     # Initial thresholds are engineering defaults for controlled lab
-#     # experiments. They must later be tuned/evaluated against the
-#     # scenario dataset.
-#     if median_delta >= 100:
-#         supporting.append(
-#             Evidence(
-#                 evidence_id="latency-median-high",
-#                 evidence_type=EvidenceType.OBSERVATION,
-#                 summary=(
-#                     "Median matched-packet timestamp delta "
-#                     f"is {median_delta:.3f} ms."
-#                 ),
-#                 weight=3,
-#                 attributes={
-#                     "median_delta_ms": median_delta,
-#                 },
-#             )
-#         )
-#         score += 3
-
-#     elif median_delta >= 20:
-#         supporting.append(
-#             Evidence(
-#                 evidence_id="latency-median-elevated",
-#                 evidence_type=EvidenceType.OBSERVATION,
-#                 summary=(
-#                     "Median matched-packet timestamp delta "
-#                     f"is elevated at {median_delta:.3f} ms."
-#                 ),
-#                 weight=2,
-#                 attributes={
-#                     "median_delta_ms": median_delta,
-#                 },
-#             )
-#         )
-#         score += 2
-
-#     if (
-#         context.p95_delta_ms is not None
-#         and median_delta > 0
-#         and context.p95_delta_ms >= median_delta * 1.5
-#     ):
-#         supporting.append(
-#             Evidence(
-#                 evidence_id="latency-tail-spread",
-#                 evidence_type=EvidenceType.OBSERVATION,
-#                 summary=(
-#                     "Upper timing distribution is substantially "
-#                     "above the median."
-#                 ),
-#                 weight=1,
-#                 attributes={
-#                     "median_delta_ms": median_delta,
-#                     "p95_delta_ms": context.p95_delta_ms,
-#                 },
-#             )
-#         )
-#         score += 1
-
-#     if context.exact_matched < 10:
-#         weakening.append(
-#             Evidence(
-#                 evidence_id="latency-small-sample",
-#                 evidence_type=EvidenceType.ARTIFACT_RISK,
-#                 summary=(
-#                     "Too few exact packet matches are available "
-#                     "for strong timing inference."
-#                 ),
-#                 weight=-2,
-#                 attributes={
-#                     "matched_packets": context.exact_matched,
-#                 },
-#             )
-#         )
-#         score -= 2
-
-#     if score <= 0:
-#         return None
-
-#     return Finding(
-#         category=FindingCategory.LATENCY,
-#         title="Elevated cross-capture timing",
-#         score=score,
-#         strength=strength_from_score(score),
-#         summary=(
-#             "Matched packet observations show an elevated "
-#             "cross-capture timestamp difference."
-#         ),
-#         supporting_evidence=tuple(supporting),
-#         weakening_evidence=tuple(weakening),
-#         alternative_explanations=(
-#             "Capture-clock offset if captures were recorded "
-#             "on independent systems.",
-#             "Queueing or rate shaping rather than fixed propagation delay.",
-#         ),
-#         recommended_checks=(
-#             "Review timing separately by traffic direction.",
-#             "Verify capture clocks are aligned.",
-#             "Inspect P95, IQR, and standard deviation for jitter.",
-#         ),
-#     )
-
-
 def _packet_disappearance_finding(
     context: FindingContext,
 ) -> Finding | None:
-    """Evaluate evidence for packet disappearance between capture points."""
+    """Evaluate evidence for packet disappearance between capture points.
+
+    This rule intentionally evaluates proportions rather than treating
+    boundary observations as a binary condition.
+
+    Example:
+
+        75 interior unresolved observations
+        2 boundary unresolved observations
+
+    should provide stronger disappearance evidence than:
+
+        2 interior unresolved observations
+        8 boundary unresolved observations
+
+    even though both cases technically contain boundary observations.
+
+    The thresholds below are initial engineering hypotheses for the
+    controlled WireBond dataset. They must be evaluated and tuned against
+    measured scenario results rather than treated as universal constants.
+    """
 
     supporting: list[Evidence] = []
     weakening: list[Evidence] = []
 
     score = 0
 
-    if context.interior_unresolved_a > 0:
+    total_a = context.unresolved_a
+
+    # There cannot be an A-to-B disappearance finding if nothing remains
+    # unresolved at Capture A after sequence-range reconciliation.
+    if total_a <= 0:
+        return None
+
+    interior_a = (
+        context.interior_unresolved_a
+    )
+
+    boundary_a = (
+        context.boundary_unresolved_a
+    )
+
+    # ------------------------------------------------------------
+    # Calculate proportions
+    # ------------------------------------------------------------
+
+    interior_ratio = (
+        interior_a
+        / total_a
+    )
+
+    boundary_ratio = (
+        boundary_a
+        / total_a
+    )
+
+    # ------------------------------------------------------------
+    # 1. Interior unresolved observations
+    # ------------------------------------------------------------
+    #
+    # Interior observations are stronger than boundary observations
+    # because they are less likely to be explained by capture start/stop
+    # timing differences.
+
+    if interior_a > 0:
         supporting.append(
             Evidence(
-                evidence_id="loss-interior-a",
-                evidence_type=EvidenceType.CORRELATION,
-                summary=(
-                    f"{context.interior_unresolved_a} upstream "
-                    "observations remain unresolved downstream "
-                    "away from capture boundaries."
+                evidence_id=(
+                    "loss-interior-a"
                 ),
-                weight=3,
-                attributes={
-                    "interior_unresolved_a": (
-                        context.interior_unresolved_a
-                    )
-                },
-            )
-        )
-
-        score += 3
-
-    if (
-        context.unresolved_a > 0
-        and context.unresolved_b == 0
-    ):
-        supporting.append(
-            Evidence(
-                evidence_id="loss-directional-asymmetry",
-                evidence_type=EvidenceType.CORRELATION,
+                evidence_type=(
+                    EvidenceType.CORRELATION
+                ),
                 summary=(
-                    "Unresolved observations occur only on "
-                    "the upstream side."
+                    f"{interior_a} upstream observations "
+                    "remain unresolved downstream away "
+                    "from capture boundaries."
                 ),
                 weight=2,
+                attributes={
+                    "interior_unresolved_a": (
+                        interior_a
+                    ),
+                    "unresolved_a": (
+                        total_a
+                    ),
+                    "interior_ratio": (
+                        interior_ratio
+                    ),
+                },
             )
         )
 
         score += 2
 
-    if context.boundary_unresolved_a > 0:
+    # ------------------------------------------------------------
+    # 2. Multiple interior observations
+    # ------------------------------------------------------------
+    #
+    # One isolated observation is weaker evidence than several
+    # independent unresolved observations.
+    #
+    # The threshold of five observations is an initial evaluation
+    # threshold and may be revised using the controlled dataset.
+
+    if interior_a >= 5:
+        supporting.append(
+            Evidence(
+                evidence_id=(
+                    "loss-multiple-interior"
+                ),
+                evidence_type=(
+                    EvidenceType.CORRELATION
+                ),
+                summary=(
+                    "Multiple interior upstream observations "
+                    "remain unresolved downstream."
+                ),
+                weight=1,
+                attributes={
+                    "interior_unresolved_a": (
+                        interior_a
+                    ),
+                },
+            )
+        )
+
+        score += 1
+
+    # ------------------------------------------------------------
+    # 3. Interior dominance
+    # ------------------------------------------------------------
+    #
+    # If at least 80% of unresolved A-side observations occur in the
+    # capture interior, boundary truncation is unlikely to explain most
+    # of the mismatch pattern.
+
+    if (
+        interior_a > 0
+        and interior_ratio >= 0.80
+    ):
+        supporting.append(
+            Evidence(
+                evidence_id=(
+                    "loss-interior-dominant"
+                ),
+                evidence_type=(
+                    EvidenceType.CORRELATION
+                ),
+                summary=(
+                    f"{interior_ratio:.1%} of unresolved "
+                    "upstream observations occur in the "
+                    "capture interior."
+                ),
+                weight=1,
+                attributes={
+                    "interior_ratio": (
+                        interior_ratio
+                    ),
+                },
+            )
+        )
+
+        score += 1
+
+    # ------------------------------------------------------------
+    # 4. Directional asymmetry
+    # ------------------------------------------------------------
+    #
+    # The previous rule required:
+    #
+    #     unresolved_b == 0
+    #
+    # That was too strict.
+    #
+    # A scenario such as:
+    #
+    #     A unresolved = 77
+    #     B unresolved = 1
+    #
+    # is still overwhelmingly asymmetric.
+    #
+    # We therefore allow a small B-side residual when it is no more
+    # than 10% of the A-side unresolved count.
+    #
+    # A minimum of five A-side observations prevents one isolated
+    # packet from receiving the asymmetry bonus.
+
+    if total_a >= 5:
+        reverse_ratio = (
+            context.unresolved_b
+            / total_a
+        )
+
+        if reverse_ratio <= 0.10:
+            supporting.append(
+                Evidence(
+                    evidence_id=(
+                        "loss-directional-asymmetry"
+                    ),
+                    evidence_type=(
+                        EvidenceType.CORRELATION
+                    ),
+                    summary=(
+                        "Unresolved observations are strongly "
+                        "asymmetric toward the upstream side."
+                    ),
+                    weight=1,
+                    attributes={
+                        "unresolved_a": (
+                            total_a
+                        ),
+                        "unresolved_b": (
+                            context.unresolved_b
+                        ),
+                        "reverse_ratio": (
+                            reverse_ratio
+                        ),
+                    },
+                )
+            )
+
+            score += 1
+
+    # ------------------------------------------------------------
+    # 5. Boundary-dominance penalty
+    # ------------------------------------------------------------
+    #
+    # Boundary observations should weaken a finding only when they
+    # represent a meaningful fraction of the unresolved evidence.
+    #
+    # Previous behavior:
+    #
+    #     ANY boundary observation -> -2
+    #
+    # New behavior:
+    #
+    #     >= 50% boundary -> -2
+    #     >= 25% boundary -> -1
+    #     < 25% boundary  -> no penalty
+
+    if boundary_ratio >= 0.50:
         weakening.append(
             Evidence(
-                evidence_id="loss-boundary-risk",
-                evidence_type=EvidenceType.ARTIFACT_RISK,
+                evidence_id=(
+                    "loss-boundary-dominant"
+                ),
+                evidence_type=(
+                    EvidenceType.ARTIFACT_RISK
+                ),
                 summary=(
-                    f"{context.boundary_unresolved_a} unresolved "
-                    "upstream observations occur near a capture boundary."
+                    f"{boundary_ratio:.1%} of unresolved "
+                    "upstream observations occur near "
+                    "capture boundaries."
                 ),
                 weight=-2,
+                attributes={
+                    "boundary_ratio": (
+                        boundary_ratio
+                    ),
+                },
             )
         )
 
         score -= 2
 
+    elif boundary_ratio >= 0.25:
+        weakening.append(
+            Evidence(
+                evidence_id=(
+                    "loss-boundary-material"
+                ),
+                evidence_type=(
+                    EvidenceType.ARTIFACT_RISK
+                ),
+                summary=(
+                    f"{boundary_ratio:.1%} of unresolved "
+                    "upstream observations occur near "
+                    "capture boundaries."
+                ),
+                weight=-1,
+                attributes={
+                    "boundary_ratio": (
+                        boundary_ratio
+                    ),
+                },
+            )
+        )
+
+        score -= 1
+
+    # ------------------------------------------------------------
+    # Final decision
+    # ------------------------------------------------------------
+
     if score <= 0:
         return None
 
     return Finding(
-        category=FindingCategory.PACKET_DISAPPEARANCE,
-        title="Packet disappearance between capture points",
+        category=(
+            FindingCategory.PACKET_DISAPPEARANCE
+        ),
+        title=(
+            "Packet disappearance between capture points"
+        ),
         score=score,
-        strength=strength_from_score(score),
+        strength=strength_from_score(
+            score
+        ),
         summary=(
             "Upstream observations remain unresolved after "
-            "exact and sequence-range reconciliation."
+            "exact and TCP sequence-range reconciliation."
         ),
-        supporting_evidence=tuple(supporting),
-        weakening_evidence=tuple(weakening),
+        supporting_evidence=tuple(
+            supporting
+        ),
+        weakening_evidence=tuple(
+            weakening
+        ),
         alternative_explanations=(
             "Capture loss at the downstream observation point.",
             "Packet transformation not yet modeled by WireBond.",
+            "Retransmission or offload behavior not fully represented "
+            "by the current reconciliation stage.",
         ),
         recommended_checks=(
             "Inspect retransmissions for the affected TCP sequence ranges.",
             "Review duplicate ACK and SACK behavior.",
             "Check capture-interface drop statistics if available.",
+            "Confirm that unresolved observations are distributed "
+            "throughout the capture rather than concentrated at boundaries.",
         ),
     )
-
 
 def _duplication_finding(
     context: FindingContext,
