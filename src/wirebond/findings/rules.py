@@ -12,18 +12,175 @@ from wirebond.findings.models import (
 )
 from wirebond.findings.scoring import strength_from_score
 
+# def _latency_finding(
+#     context: FindingContext,
+# ) -> Finding | None:
+#     """Evaluate evidence for elevated cross-capture timing.
 
+#     Timing-distribution spread is supporting evidence only after
+#     an elevated absolute timestamp delta has been established.
+
+#     This prevents tiny timing values such as a 0.01 ms median and
+#     0.02 ms P95 from producing a latency finding merely because
+#     the relative difference is large.
+#     """
+
+#     supporting: list[Evidence] = []
+#     weakening: list[Evidence] = []
+
+#     score = 0
+
+#     median_delta = context.median_delta_ms
+
+#     if median_delta is None:
+#         return None
+
+#     # ------------------------------------------------------------
+#     # Primary absolute timing evidence
+#     # ------------------------------------------------------------
+#     #
+#     # These thresholds are initial engineering values for the
+#     # controlled WireBond lab. They are hypotheses to be tested and
+#     # tuned against the evaluation dataset, not universal network
+#     # latency thresholds.
+
+#     if median_delta >= 100:
+#         supporting.append(
+#             Evidence(
+#                 evidence_id="latency-median-high",
+#                 evidence_type=EvidenceType.OBSERVATION,
+#                 summary=(
+#                     "Median matched-packet timestamp delta "
+#                     f"is {median_delta:.3f} ms."
+#                 ),
+#                 weight=3,
+#                 attributes={
+#                     "median_delta_ms": median_delta,
+#                 },
+#             )
+#         )
+
+#         score += 3
+
+#     elif median_delta >= 20:
+#         supporting.append(
+#             Evidence(
+#                 evidence_id="latency-median-elevated",
+#                 evidence_type=EvidenceType.OBSERVATION,
+#                 summary=(
+#                     "Median matched-packet timestamp delta "
+#                     f"is elevated at {median_delta:.3f} ms."
+#                 ),
+#                 weight=2,
+#                 attributes={
+#                     "median_delta_ms": median_delta,
+#                 },
+#             )
+#         )
+
+#         score += 2
+
+#     # ------------------------------------------------------------
+#     # Distribution-spread evidence
+#     # ------------------------------------------------------------
+#     #
+#     # Spread is allowed to strengthen an existing latency signal,
+#     # but it must not independently create a latency finding.
+#     #
+#     # This is especially important for very small timing values,
+#     # where a large percentage difference may have no practical
+#     # significance.
+
+#     if (
+#         score > 0
+#         and context.p95_delta_ms is not None
+#         and median_delta > 0
+#         and context.p95_delta_ms >= median_delta * 1.5
+#     ):
+#         supporting.append(
+#             Evidence(
+#                 evidence_id="latency-tail-spread",
+#                 evidence_type=EvidenceType.OBSERVATION,
+#                 summary=(
+#                     "Upper timing distribution is substantially "
+#                     "above the median."
+#                 ),
+#                 weight=1,
+#                 attributes={
+#                     "median_delta_ms": median_delta,
+#                     "p95_delta_ms": context.p95_delta_ms,
+#                 },
+#             )
+#         )
+
+#         score += 1
+
+#     # ------------------------------------------------------------
+#     # Small-sample weakening evidence
+#     # ------------------------------------------------------------
+
+#     if score > 0 and context.exact_matched < 10:
+#         weakening.append(
+#             Evidence(
+#                 evidence_id="latency-small-sample",
+#                 evidence_type=EvidenceType.ARTIFACT_RISK,
+#                 summary=(
+#                     "Too few exact packet matches are available "
+#                     "for strong timing inference."
+#                 ),
+#                 weight=-2,
+#                 attributes={
+#                     "matched_packets": context.exact_matched,
+#                 },
+#             )
+#         )
+
+#         score -= 2
+
+#     # No meaningful absolute latency evidence was found.
+#     if score <= 0:
+#         return None
+
+#     return Finding(
+#         category=FindingCategory.LATENCY,
+#         title="Elevated cross-capture timing",
+#         score=score,
+#         strength=strength_from_score(score),
+#         summary=(
+#             "Matched packet observations show an elevated "
+#             "cross-capture timestamp difference."
+#         ),
+#         supporting_evidence=tuple(supporting),
+#         weakening_evidence=tuple(weakening),
+#         alternative_explanations=(
+#             "Capture-clock offset if captures were recorded "
+#             "on independent systems.",
+#             "Queueing or rate shaping rather than fixed propagation delay.",
+#         ),
+#         recommended_checks=(
+#             "Review timing separately by traffic direction.",
+#             "Verify capture clocks are aligned.",
+#             "Inspect P95, IQR, and standard deviation for jitter.",
+#         ),
+#     )
 def _latency_finding(
     context: FindingContext,
 ) -> Finding | None:
-    """Evaluate evidence for elevated cross-capture timing.
+    """Evaluate cross-capture timing evidence.
 
-    Timing-distribution spread is supporting evidence only after
-    an elevated absolute timestamp delta has been established.
+    Directional timing is preferred over a global median because traffic
+    in opposite directions may experience different path behavior.
 
-    This prevents tiny timing values such as a 0.01 ms median and
-    0.02 ms P95 from producing a latency finding merely because
-    the relative difference is large.
+    Example:
+
+        client -> server median: 60 ms
+        server -> client median: ~0 ms
+
+    Combining both directions can drive the global median close to zero
+    and hide a real directional impairment.
+
+    The current thresholds are controlled-lab engineering thresholds,
+    not universal production latency thresholds.
     """
 
     supporting: list[Evidence] = []
@@ -31,50 +188,111 @@ def _latency_finding(
 
     score = 0
 
-    median_delta = context.median_delta_ms
-
-    if median_delta is None:
-        return None
-
     # ------------------------------------------------------------
-    # Primary absolute timing evidence
+    # Find the strongest well-supported directional timing signal.
     # ------------------------------------------------------------
     #
-    # These thresholds are initial engineering values for the
-    # controlled WireBond lab. They are hypotheses to be tested and
-    # tuned against the evaluation dataset, not universal network
-    # latency thresholds.
+    # We use absolute median delta because packet observation order
+    # reverses for traffic traveling from Capture B toward Capture A.
+    #
+    # Example:
+    #
+    #   A -> B traffic may produce +50 ms
+    #   B -> A traffic may produce -50 ms
+    #
+    # Both represent a 50 ms cross-capture timing magnitude when clocks
+    # are sufficiently aligned.
+    #
+    # A minimum matched-packet count avoids creating a finding from a
+    # very small number of observations.
 
-    if median_delta >= 100:
+    eligible_directions = [
+        direction
+        for direction in context.directions
+        if (
+            direction.median_delta_ms is not None
+            and direction.matched_packets >= 10
+        )
+    ]
+
+    strongest_direction = None
+
+    if eligible_directions:
+        strongest_direction = max(
+            eligible_directions,
+            key=lambda direction: abs(
+                direction.median_delta_ms
+                if direction.median_delta_ms is not None
+                else 0.0
+            ),
+        )
+
+    directional_median_ms: float | None = None
+
+    if (
+        strongest_direction is not None
+        and strongest_direction.median_delta_ms is not None
+    ):
+        directional_median_ms = abs(
+            strongest_direction.median_delta_ms
+        )
+
+    # ------------------------------------------------------------
+    # Primary timing evidence
+    # ------------------------------------------------------------
+
+    if (
+        directional_median_ms is not None
+        and directional_median_ms >= 100.0
+    ):
         supporting.append(
             Evidence(
-                evidence_id="latency-median-high",
+                evidence_id="latency-directional-high",
                 evidence_type=EvidenceType.OBSERVATION,
                 summary=(
-                    "Median matched-packet timestamp delta "
-                    f"is {median_delta:.3f} ms."
+                    "A well-supported traffic direction shows "
+                    f"a median cross-capture timestamp delta of "
+                    f"{directional_median_ms:.3f} ms."
                 ),
                 weight=3,
                 attributes={
-                    "median_delta_ms": median_delta,
+                    "src_ip": strongest_direction.src_ip,
+                    "dst_ip": strongest_direction.dst_ip,
+                    "matched_packets": (
+                        strongest_direction.matched_packets
+                    ),
+                    "median_delta_ms": (
+                        strongest_direction.median_delta_ms
+                    ),
                 },
             )
         )
 
         score += 3
 
-    elif median_delta >= 20:
+    elif (
+        directional_median_ms is not None
+        and directional_median_ms >= 20.0
+    ):
         supporting.append(
             Evidence(
-                evidence_id="latency-median-elevated",
+                evidence_id="latency-directional-elevated",
                 evidence_type=EvidenceType.OBSERVATION,
                 summary=(
-                    "Median matched-packet timestamp delta "
-                    f"is elevated at {median_delta:.3f} ms."
+                    "A well-supported traffic direction shows "
+                    f"a median cross-capture timestamp delta of "
+                    f"{directional_median_ms:.3f} ms."
                 ),
                 weight=2,
                 attributes={
-                    "median_delta_ms": median_delta,
+                    "src_ip": strongest_direction.src_ip,
+                    "dst_ip": strongest_direction.dst_ip,
+                    "matched_packets": (
+                        strongest_direction.matched_packets
+                    ),
+                    "median_delta_ms": (
+                        strongest_direction.median_delta_ms
+                    ),
                 },
             )
         )
@@ -82,63 +300,135 @@ def _latency_finding(
         score += 2
 
     # ------------------------------------------------------------
-    # Distribution-spread evidence
+    # Global fallback
     # ------------------------------------------------------------
     #
-    # Spread is allowed to strengthen an existing latency signal,
-    # but it must not independently create a latency finding.
+    # Use the global median only when no directional signal established
+    # the primary timing finding. This avoids double-counting the same
+    # underlying timing evidence.
+
+    elif context.median_delta_ms is not None:
+        global_median_ms = abs(
+            context.median_delta_ms
+        )
+
+        if global_median_ms >= 100.0:
+            supporting.append(
+                Evidence(
+                    evidence_id="latency-global-high",
+                    evidence_type=EvidenceType.OBSERVATION,
+                    summary=(
+                        "The global median cross-capture timestamp "
+                        f"delta is {global_median_ms:.3f} ms."
+                    ),
+                    weight=3,
+                    attributes={
+                        "median_delta_ms": (
+                            context.median_delta_ms
+                        ),
+                    },
+                )
+            )
+
+            score += 3
+
+        elif global_median_ms >= 20.0:
+            supporting.append(
+                Evidence(
+                    evidence_id="latency-global-elevated",
+                    evidence_type=EvidenceType.OBSERVATION,
+                    summary=(
+                        "The global median cross-capture timestamp "
+                        f"delta is {global_median_ms:.3f} ms."
+                    ),
+                    weight=2,
+                    attributes={
+                        "median_delta_ms": (
+                            context.median_delta_ms
+                        ),
+                    },
+                )
+            )
+
+            score += 2
+
+    # ------------------------------------------------------------
+    # Timing variability may strengthen an established timing signal.
+    # ------------------------------------------------------------
     #
-    # This is especially important for very small timing values,
-    # where a large percentage difference may have no practical
-    # significance.
+    # It must NOT independently create a latency finding.
+    #
+    # This preserves the earlier regression fix where tiny timing values
+    # such as median=0.01 ms and p95=0.02 ms were incorrectly promoted
+    # to latency simply because the relative ratio was large.
 
     if (
         score > 0
         and context.p95_delta_ms is not None
-        and median_delta > 0
-        and context.p95_delta_ms >= median_delta * 1.5
+        and context.median_delta_ms is not None
     ):
-        supporting.append(
-            Evidence(
-                evidence_id="latency-tail-spread",
-                evidence_type=EvidenceType.OBSERVATION,
-                summary=(
-                    "Upper timing distribution is substantially "
-                    "above the median."
-                ),
-                weight=1,
-                attributes={
-                    "median_delta_ms": median_delta,
-                    "p95_delta_ms": context.p95_delta_ms,
-                },
-            )
+        global_median_abs = abs(
+            context.median_delta_ms
         )
 
-        score += 1
+        p95_abs = abs(
+            context.p95_delta_ms
+        )
+
+        if (
+            global_median_abs > 0
+            and p95_abs
+            >= global_median_abs * 1.5
+        ):
+            supporting.append(
+                Evidence(
+                    evidence_id="latency-timing-spread",
+                    evidence_type=EvidenceType.OBSERVATION,
+                    summary=(
+                        "The cross-capture timing distribution "
+                        "shows substantial upper-tail variation."
+                    ),
+                    weight=1,
+                    attributes={
+                        "median_delta_ms": (
+                            context.median_delta_ms
+                        ),
+                        "p95_delta_ms": (
+                            context.p95_delta_ms
+                        ),
+                    },
+                )
+            )
+
+            score += 1
 
     # ------------------------------------------------------------
-    # Small-sample weakening evidence
+    # Small sample weakening
     # ------------------------------------------------------------
 
-    if score > 0 and context.exact_matched < 10:
+    if (
+        score > 0
+        and context.exact_matched < 10
+    ):
         weakening.append(
             Evidence(
                 evidence_id="latency-small-sample",
                 evidence_type=EvidenceType.ARTIFACT_RISK,
                 summary=(
-                    "Too few exact packet matches are available "
-                    "for strong timing inference."
+                    "Fewer than ten exact packet matches are available "
+                    "for cross-capture timing analysis."
                 ),
                 weight=-2,
                 attributes={
-                    "matched_packets": context.exact_matched,
+                    "exact_matched": (
+                        context.exact_matched
+                    ),
                 },
             )
         )
 
         score -= 2
 
-    # No meaningful absolute latency evidence was found.
     if score <= 0:
         return None
 
@@ -146,24 +436,33 @@ def _latency_finding(
         category=FindingCategory.LATENCY,
         title="Elevated cross-capture timing",
         score=score,
-        strength=strength_from_score(score),
-        summary=(
-            "Matched packet observations show an elevated "
-            "cross-capture timestamp difference."
+        strength=strength_from_score(
+            score
         ),
-        supporting_evidence=tuple(supporting),
-        weakening_evidence=tuple(weakening),
+        summary=(
+            "Cross-capture packet timing shows elevated observed "
+            "timestamp deltas in at least one sufficiently supported "
+            "traffic direction."
+        ),
+        supporting_evidence=tuple(
+            supporting
+        ),
+        weakening_evidence=tuple(
+            weakening
+        ),
         alternative_explanations=(
-            "Capture-clock offset if captures were recorded "
-            "on independent systems.",
-            "Queueing or rate shaping rather than fixed propagation delay.",
+            "Capture clock offset or drift between observation points.",
+            "Host scheduling or capture buffering effects.",
+            "Queueing or traffic shaping between capture points.",
         ),
         recommended_checks=(
-            "Review timing separately by traffic direction.",
-            "Verify capture clocks are aligned.",
-            "Inspect P95, IQR, and standard deviation for jitter.",
+            "Verify that capture clocks are synchronized.",
+            "Inspect directional timing distributions separately.",
+            "Compare the affected direction against a normal baseline.",
+            "Check queueing, shaping, and interface utilization telemetry.",
         ),
     )
+
 
 def _packet_disappearance_finding(
     context: FindingContext,
