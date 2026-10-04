@@ -1,0 +1,7 @@
+scenario_id,condition,run_number,technical_correctness,evidence_traceability,unsupported_claims,uncertainty_handling,next_steps,overall_usefulness,notes
+delay_100ms_001,raw,1,,,,,,,
+delay_100ms_001,raw,2,,,,,,,
+delay_100ms_001,raw,3,,,,,,,
+delay_100ms_001,wirebond,1,,,,,,,
+delay_100ms_001,wirebond,2,,,,,,,
+delay_100ms_001,wirebond,3,,,,,,,

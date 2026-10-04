@@ -8,10 +8,13 @@ version = "0.4.0"
 description = "Evidence-grounded automated packet capture analysis"
 requires-python = ">=3.11"
 
+
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8",
-    "ruff"
+    "ruff",
+    "openai>=2"
 ]
 
 [project.scripts]

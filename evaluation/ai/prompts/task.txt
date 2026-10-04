@@ -1,0 +1,11 @@
+Analyze the supplied packet-investigation context.
+
+Return:
+
+1. Primary technical finding
+2. Supporting evidence
+3. Alternative explanations or uncertainty
+4. Recommended next investigative steps
+5. A short analyst-facing summary
+
+Do not make claims beyond the supplied evidence.

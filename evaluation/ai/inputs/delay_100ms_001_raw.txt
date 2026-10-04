@@ -1,0 +1,11 @@
+Capture A packets: 2591
+Capture B packets: 2601
+Eligible TCP packets A: 2551
+Eligible TCP packets B: 2561
+Matched packets: 2551
+Only at A: 0
+Only at B: 10
+Median timestamp delta: 100.145 ms
+
+Sample unmatched observations:
+...

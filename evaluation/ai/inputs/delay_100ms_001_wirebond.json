@@ -1,0 +1,20 @@
+{
+  "scenario_id": "delay_100ms_001",
+  "findings": [
+    {
+      "category": "latency",
+      "title": "Elevated cross-capture timing",
+      "score": 3,
+      "strength": "moderate",
+      "supporting_evidence": [
+        {
+          "summary": "Median matched-packet timestamp delta is 100.145 ms."
+        }
+      ],
+      "weakening_evidence": [],
+      "alternative_explanations": [
+        "Capture-clock offset if captures were recorded independently."
+      ]
+    }
+  ]
+}
