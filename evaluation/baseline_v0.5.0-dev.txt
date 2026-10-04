@@ -1,0 +1,42 @@
+WireBond Findings Engine Baseline
+Version: v0.5.0-dev initial deterministic rules
+
+normal_001:
+expected=insufficient_evidence
+actual=['insufficient_evidence']
+
+delay_100ms_001:
+expected=latency
+actual=['reordering', 'latency']
+
+loss_2pct_001:
+expected=packet_disappearance
+actual=['packet_disappearance', 'reordering']
+
+duplicate_5pct_001:
+expected=duplication
+actual=['duplication']
+
+reorder_10pct_001:
+expected=reordering
+actual=['reordering', 'latency']
+
+mix_loss_5pct_delay_250ms_001:
+expected=latency
+actual=['reordering', 'latency', 'packet_disappearance']
+
+mix_loss_5pct_jitter_25ms_001:
+expected=packet_disappearance
+actual=['reordering', 'latency', 'packet_disappearance']
+
+mix_reorder_10pct_loss_5pct_001:
+expected=packet_disappearance
+actual=['reordering', 'packet_disappearance', 'latency']
+
+mix_rate_1mbps_delay_50ms_001:
+expected=latency
+actual=['packet_disappearance']
+
+Evaluated scenarios: 9
+Top-1 accuracy: 4/9 = 44.44%
+Top-2 accuracy: 7/9 = 77.78%

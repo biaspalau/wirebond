@@ -747,6 +747,16 @@ def build_parser() -> argparse.ArgumentParser:
             "IPv4 or IPv6 address"
         ),
     )
+    compare_parser.add_argument(
+    "--json-output",
+    type=Path,
+    default=None,
+    help=(
+        "Write deterministic WireBond findings "
+        "and analysis measurements to JSON."
+    ),
+
+)
 
     return parser
 
