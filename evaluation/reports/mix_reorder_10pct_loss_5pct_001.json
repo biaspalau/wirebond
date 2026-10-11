@@ -28,6 +28,10 @@
     "max_delta_ms": 22.10402488708496,
     "reordered_packets": 11,
     "reordering_inversions": 8,
+    "payload_reordering_matched": 2962,
+    "payload_reordered_packets": 4,
+    "payload_reordering_inversions": 2,
+    "control_reordering_inversions": 6,
     "directions": [
       {
         "src_ip": "10.10.1.2",
@@ -115,30 +119,46 @@
     },
     {
       "category": "reordering",
-      "title": "Cross-capture packet reordering",
-      "score": 4,
+      "title": "Payload packet reordering between capture points",
+      "score": 3,
       "strength": "moderate",
-      "summary": "Matched packets changed relative order within directional TCP flows.",
+      "summary": "Payload-bearing matched TCP packets appear in a different relative order between the two observation points.",
       "supporting_evidence": [
         {
-          "evidence_id": "reorder-rank-change",
+          "evidence_id": "reorder-payload-observed",
           "evidence_type": "correlation",
-          "summary": "11 matched packets changed relative rank between capture points.",
+          "summary": "4 payload-bearing packets changed relative order between capture points, producing 2 ordering inversions.",
           "weight": 3,
           "packet_references": [],
           "attributes": {
-            "reordered_packets": 11,
-            "inversions": 8
+            "payload_reordered_packets": 4,
+            "payload_reordering_inversions": 2,
+            "payload_reordering_matched": 2962
           }
         }
       ],
-      "weakening_evidence": [],
+      "weakening_evidence": [
+        {
+          "evidence_id": "reorder-control-effects",
+          "evidence_type": "artifact_risk",
+          "summary": "Additional ordering changes are present among ACK/control packets and may reflect secondary TCP behavior rather than independent data-path reordering.",
+          "weight": 0,
+          "packet_references": [],
+          "attributes": {
+            "control_reordering_inversions": 6
+          }
+        }
+      ],
       "alternative_explanations": [
-        "Capture scheduling effects if observation timestamps or interfaces are not comparable."
+        "Capture scheduling or buffering differences.",
+        "Host offload behavior affecting observed packet ordering.",
+        "Variable queueing or jitter between capture points."
       ],
       "recommended_checks": [
-        "Inspect affected directional TCP flows.",
-        "Compare TCP out-of-order indicators with cross-capture ranks."
+        "Inspect the affected payload-bearing TCP flow.",
+        "Verify whether order changes persist across repeated captures.",
+        "Compare packet sequence ranges around observed inversions.",
+        "Check queueing, jitter, and interface telemetry."
       ]
     },
     {

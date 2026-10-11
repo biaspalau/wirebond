@@ -28,6 +28,10 @@
     "max_delta_ms": 0.2818107604980469,
     "reordered_packets": 7,
     "reordering_inversions": 4,
+    "payload_reordering_matched": 4902,
+    "payload_reordered_packets": 0,
+    "payload_reordering_inversions": 0,
+    "control_reordering_inversions": 4,
     "directions": [
       {
         "src_ip": "10.10.1.2",
@@ -51,75 +55,66 @@
     {
       "category": "packet_disappearance",
       "title": "Packet disappearance between capture points",
-      "score": 3,
+      "score": 5,
       "strength": "moderate",
-      "summary": "Upstream observations remain unresolved after exact and sequence-range reconciliation.",
+      "summary": "Upstream observations remain unresolved after exact and TCP sequence-range reconciliation.",
       "supporting_evidence": [
         {
           "evidence_id": "loss-interior-a",
           "evidence_type": "correlation",
           "summary": "549 upstream observations remain unresolved downstream away from capture boundaries.",
-          "weight": 3,
+          "weight": 2,
+          "packet_references": [],
+          "attributes": {
+            "interior_unresolved_a": 549,
+            "unresolved_a": 598,
+            "interior_ratio": 0.9180602006688964
+          }
+        },
+        {
+          "evidence_id": "loss-multiple-interior",
+          "evidence_type": "correlation",
+          "summary": "Multiple interior upstream observations remain unresolved downstream.",
+          "weight": 1,
           "packet_references": [],
           "attributes": {
             "interior_unresolved_a": 549
           }
         },
         {
-          "evidence_id": "loss-directional-asymmetry",
+          "evidence_id": "loss-interior-dominant",
           "evidence_type": "correlation",
-          "summary": "Unresolved observations occur only on the upstream side.",
-          "weight": 2,
-          "packet_references": [],
-          "attributes": {}
-        }
-      ],
-      "weakening_evidence": [
-        {
-          "evidence_id": "loss-boundary-risk",
-          "evidence_type": "artifact_risk",
-          "summary": "49 unresolved upstream observations occur near a capture boundary.",
-          "weight": -2,
-          "packet_references": [],
-          "attributes": {}
-        }
-      ],
-      "alternative_explanations": [
-        "Capture loss at the downstream observation point.",
-        "Packet transformation not yet modeled by WireBond."
-      ],
-      "recommended_checks": [
-        "Inspect retransmissions for the affected TCP sequence ranges.",
-        "Review duplicate ACK and SACK behavior.",
-        "Check capture-interface drop statistics if available."
-      ]
-    },
-    {
-      "category": "reordering",
-      "title": "Cross-capture packet reordering",
-      "score": 3,
-      "strength": "moderate",
-      "summary": "Matched packets changed relative order within directional TCP flows.",
-      "supporting_evidence": [
-        {
-          "evidence_id": "reorder-rank-change",
-          "evidence_type": "correlation",
-          "summary": "7 matched packets changed relative rank between capture points.",
-          "weight": 3,
+          "summary": "91.8% of unresolved upstream observations occur in the capture interior.",
+          "weight": 1,
           "packet_references": [],
           "attributes": {
-            "reordered_packets": 7,
-            "inversions": 4
+            "interior_ratio": 0.9180602006688964
+          }
+        },
+        {
+          "evidence_id": "loss-directional-asymmetry",
+          "evidence_type": "correlation",
+          "summary": "Unresolved observations are strongly asymmetric toward the upstream side.",
+          "weight": 1,
+          "packet_references": [],
+          "attributes": {
+            "unresolved_a": 598,
+            "unresolved_b": 0,
+            "reverse_ratio": 0.0
           }
         }
       ],
       "weakening_evidence": [],
       "alternative_explanations": [
-        "Capture scheduling effects if observation timestamps or interfaces are not comparable."
+        "Capture loss at the downstream observation point.",
+        "Packet transformation not yet modeled by WireBond.",
+        "Retransmission or offload behavior not fully represented by the current reconciliation stage."
       ],
       "recommended_checks": [
-        "Inspect affected directional TCP flows.",
-        "Compare TCP out-of-order indicators with cross-capture ranks."
+        "Inspect retransmissions for the affected TCP sequence ranges.",
+        "Review duplicate ACK and SACK behavior.",
+        "Check capture-interface drop statistics if available.",
+        "Confirm that unresolved observations are distributed throughout the capture rather than concentrated at boundaries."
       ]
     }
   ]

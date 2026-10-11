@@ -28,6 +28,10 @@
     "max_delta_ms": 86.1501693725586,
     "reordered_packets": 0,
     "reordering_inversions": 0,
+    "payload_reordering_matched": 828,
+    "payload_reordered_packets": 0,
+    "payload_reordering_inversions": 0,
+    "control_reordering_inversions": 0,
     "directions": [
       {
         "src_ip": "10.10.1.2",

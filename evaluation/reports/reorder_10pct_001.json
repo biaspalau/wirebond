@@ -28,6 +28,10 @@
     "max_delta_ms": 22.556066513061523,
     "reordered_packets": 9,
     "reordering_inversions": 7,
+    "payload_reordering_matched": 1094,
+    "payload_reordered_packets": 9,
+    "payload_reordering_inversions": 7,
+    "control_reordering_inversions": 0,
     "directions": [
       {
         "src_ip": "10.10.1.2",
@@ -50,30 +54,35 @@
   "findings": [
     {
       "category": "reordering",
-      "title": "Cross-capture packet reordering",
-      "score": 4,
+      "title": "Payload packet reordering between capture points",
+      "score": 3,
       "strength": "moderate",
-      "summary": "Matched packets changed relative order within directional TCP flows.",
+      "summary": "Payload-bearing matched TCP packets appear in a different relative order between the two observation points.",
       "supporting_evidence": [
         {
-          "evidence_id": "reorder-rank-change",
+          "evidence_id": "reorder-payload-observed",
           "evidence_type": "correlation",
-          "summary": "9 matched packets changed relative rank between capture points.",
+          "summary": "9 payload-bearing packets changed relative order between capture points, producing 7 ordering inversions.",
           "weight": 3,
           "packet_references": [],
           "attributes": {
-            "reordered_packets": 9,
-            "inversions": 7
+            "payload_reordered_packets": 9,
+            "payload_reordering_inversions": 7,
+            "payload_reordering_matched": 1094
           }
         }
       ],
       "weakening_evidence": [],
       "alternative_explanations": [
-        "Capture scheduling effects if observation timestamps or interfaces are not comparable."
+        "Capture scheduling or buffering differences.",
+        "Host offload behavior affecting observed packet ordering.",
+        "Variable queueing or jitter between capture points."
       ],
       "recommended_checks": [
-        "Inspect affected directional TCP flows.",
-        "Compare TCP out-of-order indicators with cross-capture ranks."
+        "Inspect the affected payload-bearing TCP flow.",
+        "Verify whether order changes persist across repeated captures.",
+        "Compare packet sequence ranges around observed inversions.",
+        "Check queueing, jitter, and interface telemetry."
       ]
     },
     {

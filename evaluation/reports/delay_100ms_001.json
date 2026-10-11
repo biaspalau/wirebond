@@ -28,6 +28,10 @@
     "max_delta_ms": 102.54287719726562,
     "reordered_packets": 12,
     "reordering_inversions": 8,
+    "payload_reordering_matched": 2051,
+    "payload_reordered_packets": 2,
+    "payload_reordering_inversions": 1,
+    "control_reordering_inversions": 7,
     "directions": [
       {
         "src_ip": "10.10.1.2",
@@ -48,34 +52,6 @@
     ]
   },
   "findings": [
-    {
-      "category": "reordering",
-      "title": "Cross-capture packet reordering",
-      "score": 4,
-      "strength": "moderate",
-      "summary": "Matched packets changed relative order within directional TCP flows.",
-      "supporting_evidence": [
-        {
-          "evidence_id": "reorder-rank-change",
-          "evidence_type": "correlation",
-          "summary": "12 matched packets changed relative rank between capture points.",
-          "weight": 3,
-          "packet_references": [],
-          "attributes": {
-            "reordered_packets": 12,
-            "inversions": 8
-          }
-        }
-      ],
-      "weakening_evidence": [],
-      "alternative_explanations": [
-        "Capture scheduling effects if observation timestamps or interfaces are not comparable."
-      ],
-      "recommended_checks": [
-        "Inspect affected directional TCP flows.",
-        "Compare TCP out-of-order indicators with cross-capture ranks."
-      ]
-    },
     {
       "category": "latency",
       "title": "Elevated cross-capture timing",

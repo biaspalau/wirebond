@@ -1,7 +1,7 @@
 scenario_id,category,configured_fault,primary_expected_finding,secondary_expected_finding,use_for_tuning,use_for_final_eval
 normal_001,healthy,none,insufficient_evidence,,true,true
 delay_100ms_001,latency,delay_100ms,latency,,true,true
-loss_2pct_001,loss,loss_2pct,packet_disappearance,,true,true
+loss_10pct_001,loss,loss_10pct,packet_disappearance,,true,true
 duplicate_5pct_001,duplication,duplicate_5pct,duplication,,true,true
 reorder_10pct_001,reordering,reorder_10pct,reordering,,true,true
 mix_loss_5pct_delay_250ms_001,mixed,loss_5pct_delay_250ms,latency,packet_disappearance,true,true

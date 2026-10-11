@@ -20,7 +20,7 @@ wirebond compare \
     lab/generated/loss_10pct/capture_A_loss_10pct_1.pcap \
     lab/generated/loss_10pct/capture_B_loss_10pct_1.pcap \
     --ip 10.10.2.2 \
-    --json-output evaluation/reports/loss_2pct_001.json
+    --json-output evaluation/reports/loss_10pct_001.json
 
 wirebond compare \
     lab/generated/duplicate_5pct/capture_A_duplicate_5pct_1.pcap \

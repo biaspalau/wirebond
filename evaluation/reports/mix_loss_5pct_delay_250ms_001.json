@@ -28,6 +28,10 @@
     "max_delta_ms": 250.95009803771973,
     "reordered_packets": 15,
     "reordering_inversions": 11,
+    "payload_reordering_matched": 532,
+    "payload_reordered_packets": 0,
+    "payload_reordering_inversions": 0,
+    "control_reordering_inversions": 11,
     "directions": [
       {
         "src_ip": "10.10.1.2",
@@ -111,34 +115,6 @@
         "Review duplicate ACK and SACK behavior.",
         "Check capture-interface drop statistics if available.",
         "Confirm that unresolved observations are distributed throughout the capture rather than concentrated at boundaries."
-      ]
-    },
-    {
-      "category": "reordering",
-      "title": "Cross-capture packet reordering",
-      "score": 4,
-      "strength": "moderate",
-      "summary": "Matched packets changed relative order within directional TCP flows.",
-      "supporting_evidence": [
-        {
-          "evidence_id": "reorder-rank-change",
-          "evidence_type": "correlation",
-          "summary": "15 matched packets changed relative rank between capture points.",
-          "weight": 3,
-          "packet_references": [],
-          "attributes": {
-            "reordered_packets": 15,
-            "inversions": 11
-          }
-        }
-      ],
-      "weakening_evidence": [],
-      "alternative_explanations": [
-        "Capture scheduling effects if observation timestamps or interfaces are not comparable."
-      ],
-      "recommended_checks": [
-        "Inspect affected directional TCP flows.",
-        "Compare TCP out-of-order indicators with cross-capture ranks."
       ]
     },
     {
