@@ -1,6 +1,6 @@
 scenario:
   id: mix_reorder_10pct_loss_5pct
-  timestamp: "2026-10-04T16:41:06Z"
+  timestamp: "2026-09-17T04:13:10Z"
 
 classification:
   fault_class: mixed

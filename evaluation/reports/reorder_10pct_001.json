@@ -81,28 +81,33 @@
       "title": "Elevated cross-capture timing",
       "score": 2,
       "strength": "weak",
-      "summary": "Matched packet observations show an elevated cross-capture timestamp difference.",
+      "summary": "Cross-capture packet timing shows elevated observed timestamp deltas in at least one sufficiently supported traffic direction.",
       "supporting_evidence": [
         {
-          "evidence_id": "latency-median-elevated",
+          "evidence_id": "latency-directional-elevated",
           "evidence_type": "observation",
-          "summary": "Median matched-packet timestamp delta is elevated at 20.092 ms.",
+          "summary": "A well-supported traffic direction shows a median cross-capture timestamp delta of 20.109 ms.",
           "weight": 2,
           "packet_references": [],
           "attributes": {
-            "median_delta_ms": 20.092010498046875
+            "src_ip": "10.10.1.2",
+            "dst_ip": "10.10.2.2",
+            "matched_packets": 1137,
+            "median_delta_ms": 20.109176635742188
           }
         }
       ],
       "weakening_evidence": [],
       "alternative_explanations": [
-        "Capture-clock offset if captures were recorded on independent systems.",
-        "Queueing or rate shaping rather than fixed propagation delay."
+        "Capture clock offset or drift between observation points.",
+        "Host scheduling or capture buffering effects.",
+        "Queueing or traffic shaping between capture points."
       ],
       "recommended_checks": [
-        "Review timing separately by traffic direction.",
-        "Verify capture clocks are aligned.",
-        "Inspect P95, IQR, and standard deviation for jitter."
+        "Verify that capture clocks are synchronized.",
+        "Inspect directional timing distributions separately.",
+        "Compare the affected direction against a normal baseline.",
+        "Check queueing, shaping, and interface utilization telemetry."
       ]
     }
   ]

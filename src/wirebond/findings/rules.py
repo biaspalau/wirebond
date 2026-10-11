@@ -887,58 +887,221 @@ def _duplication_finding(
     )
 
 
+# def _reordering_finding(
+#     context: FindingContext,
+# ) -> Finding | None:
+#     """Evaluate evidence for packet order changes."""
+
+#     if (
+#         context.reordered_packets <= 0
+#         or context.reordering_inversions <= 0
+#     ):
+#         return None
+
+#     supporting = (
+#         Evidence(
+#             evidence_id="reorder-rank-change",
+#             evidence_type=EvidenceType.CORRELATION,
+#             summary=(
+#                 f"{context.reordered_packets} matched packets "
+#                 "changed relative rank between capture points."
+#             ),
+#             weight=3,
+#             attributes={
+#                 "reordered_packets": context.reordered_packets,
+#                 "inversions": context.reordering_inversions,
+#             },
+#         ),
+#     )
+
+#     score = 3
+
+#     if context.reordering_inversions >= 5:
+#         score += 1
+
+#     return Finding(
+#         category=FindingCategory.REORDERING,
+#         title="Cross-capture packet reordering",
+#         score=score,
+#         strength=strength_from_score(score),
+#         summary=(
+#             "Matched packets changed relative order within "
+#             "directional TCP flows."
+#         ),
+#         supporting_evidence=supporting,
+#         alternative_explanations=(
+#             "Capture scheduling effects if observation timestamps "
+#             "or interfaces are not comparable.",
+#         ),
+#         recommended_checks=(
+#             "Inspect affected directional TCP flows.",
+#             "Compare TCP out-of-order indicators with cross-capture ranks.",
+#         ),
+#     )
 def _reordering_finding(
     context: FindingContext,
 ) -> Finding | None:
-    """Evaluate evidence for packet order changes."""
+    """Evaluate evidence for payload-bearing packet reordering.
+
+    Aggregate TCP rank changes are not sufficient by themselves to
+    establish packet reordering.
+
+    Controlled WireBond experiments showed that packet loss and delay can
+    produce ordering changes primarily among ACK/control packets even when
+    payload-bearing packets retain their relative order.
+
+    Payload-bearing rank changes are therefore treated as stronger
+    evidence of data-path reordering.
+
+    Current minimum evidence:
+
+        >= 4 payload-bearing packets with rank changes
+        AND
+        >= 2 payload-bearing ordering inversions
+
+    These are initial controlled-dataset thresholds and must be validated
+    against repeated scenario trials rather than interpreted as universal
+    networking constants.
+    """
+
+    supporting: list[Evidence] = []
+    weakening: list[Evidence] = []
+
+    # ------------------------------------------------------------
+    # Minimum payload evidence
+    # ------------------------------------------------------------
 
     if (
-        context.reordered_packets <= 0
-        or context.reordering_inversions <= 0
+        context.payload_reordered_packets < 4
+        or context.payload_reordering_inversions < 2
     ):
         return None
 
-    supporting = (
+    score = 0
+
+    # ------------------------------------------------------------
+    # Primary payload reordering evidence
+    # ------------------------------------------------------------
+
+    supporting.append(
         Evidence(
-            evidence_id="reorder-rank-change",
+            evidence_id="reorder-payload-observed",
             evidence_type=EvidenceType.CORRELATION,
             summary=(
-                f"{context.reordered_packets} matched packets "
-                "changed relative rank between capture points."
+                f"{context.payload_reordered_packets} "
+                "payload-bearing packets changed relative order "
+                "between capture points, producing "
+                f"{context.payload_reordering_inversions} "
+                "ordering inversions."
             ),
             weight=3,
             attributes={
-                "reordered_packets": context.reordered_packets,
-                "inversions": context.reordering_inversions,
+                "payload_reordered_packets": (
+                    context.payload_reordered_packets
+                ),
+                "payload_reordering_inversions": (
+                    context.payload_reordering_inversions
+                ),
+                "payload_reordering_matched": (
+                    context.payload_reordering_matched
+                ),
             },
-        ),
+        )
     )
 
-    score = 3
+    score += 3
 
-    if context.reordering_inversions >= 5:
+    # ------------------------------------------------------------
+    # Stronger sustained reordering evidence
+    # ------------------------------------------------------------
+
+    if context.payload_reordering_matched > 0:
+        payload_rank_change_rate = (
+            context.payload_reordered_packets
+            / context.payload_reordering_matched
+        )
+    else:
+        payload_rank_change_rate = 0.0
+
+    # A larger affected population strengthens the finding.
+    # This does not establish a universal networking threshold; it is
+    # simply a stronger-evidence band for the controlled experiments.
+    if (
+        context.payload_reordered_packets >= 10
+        or context.payload_reordering_inversions >= 10
+        or payload_rank_change_rate >= 0.01
+    ):
+        supporting.append(
+            Evidence(
+                evidence_id="reorder-payload-sustained",
+                evidence_type=EvidenceType.CORRELATION,
+                summary=(
+                    "Payload-bearing ordering changes are sustained "
+                    "across a larger portion of the matched data traffic."
+                ),
+                weight=1,
+                attributes={
+                    "payload_rank_change_rate": (
+                        payload_rank_change_rate
+                    ),
+                },
+            )
+        )
+
         score += 1
+
+    # ------------------------------------------------------------
+    # ACK/control-only behavior is retained as contextual evidence.
+    # ------------------------------------------------------------
+
+    if context.control_reordering_inversions > 0:
+        weakening.append(
+            Evidence(
+                evidence_id="reorder-control-effects",
+                evidence_type=EvidenceType.ARTIFACT_RISK,
+                summary=(
+                    "Additional ordering changes are present among "
+                    "ACK/control packets and may reflect secondary TCP "
+                    "behavior rather than independent data-path reordering."
+                ),
+                weight=0,
+                attributes={
+                    "control_reordering_inversions": (
+                        context.control_reordering_inversions
+                    ),
+                },
+            )
+        )
 
     return Finding(
         category=FindingCategory.REORDERING,
-        title="Cross-capture packet reordering",
+        title="Payload packet reordering between capture points",
         score=score,
-        strength=strength_from_score(score),
-        summary=(
-            "Matched packets changed relative order within "
-            "directional TCP flows."
+        strength=strength_from_score(
+            score
         ),
-        supporting_evidence=supporting,
+        summary=(
+            "Payload-bearing matched TCP packets appear in a different "
+            "relative order between the two observation points."
+        ),
+        supporting_evidence=tuple(
+            supporting
+        ),
+        weakening_evidence=tuple(
+            weakening
+        ),
         alternative_explanations=(
-            "Capture scheduling effects if observation timestamps "
-            "or interfaces are not comparable.",
+            "Capture scheduling or buffering differences.",
+            "Host offload behavior affecting observed packet ordering.",
+            "Variable queueing or jitter between capture points.",
         ),
         recommended_checks=(
-            "Inspect affected directional TCP flows.",
-            "Compare TCP out-of-order indicators with cross-capture ranks.",
+            "Inspect the affected payload-bearing TCP flow.",
+            "Verify whether order changes persist across repeated captures.",
+            "Compare packet sequence ranges around observed inversions.",
+            "Check queueing, jitter, and interface telemetry.",
         ),
     )
-
 
 def generate_findings(
     context: FindingContext,

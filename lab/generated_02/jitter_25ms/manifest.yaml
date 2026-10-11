@@ -1,0 +1,31 @@
+scenario:
+  id: jitter_25ms
+  timestamp: "2026-10-04T16:32:37Z"
+
+classification:
+  fault_class: single
+
+faults:
+  - type: jitter
+    parameters:
+      - value: 25
+        unit: ms
+
+traffic:
+  ping:
+    count: 20
+    interval_seconds: 0.5
+
+  http:
+    requests: 10
+
+  iperf3:
+    duration_seconds: 20
+    rate_mbps: 10
+
+capture:
+  client_pcap: capture_A_jitter_25ms.pcap
+  server_pcap: capture_B_jitter_25ms.pcap
+
+expected:
+  primary_finding: jitter

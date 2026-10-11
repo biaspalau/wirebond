@@ -1,6 +1,6 @@
 scenario:
   id: mix_rate_1mbps_burst_32kbit_delay_50_ms
-  timestamp: "2026-10-04T16:40:17Z"
+  timestamp: "2026-09-17T04:11:54Z"
 
 classification:
   fault_class: mixed

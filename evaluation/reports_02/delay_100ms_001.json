@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "capture_a": "lab/generated/delay_100ms/capture_A_delay_100ms_1.pcap",
+    "capture_b": "lab/generated/delay_100ms/capture_B_delay_100ms_1.pcap",
+    "target_ip": "10.10.2.2",
+    "exact_matched": 18273,
+    "exact_only_a": 0,
+    "exact_only_b": 77,
+    "eligible_a": 18273,
+    "eligible_b": 18350,
+    "unresolved_a": 0,
+    "unresolved_b": 77,
+    "reconciled_a": 0,
+    "reconciled_b": 0,
+    "interior_unresolved_a": 0,
+    "interior_unresolved_b": 0,
+    "boundary_unresolved_a": 0,
+    "boundary_unresolved_b": 77,
+    "median_delta_ms": 100.1741886138916,
+    "mean_delta_ms": 94.98674307316779,
+    "stddev_delta_ms": 22.257954187322298,
+    "p25_delta_ms": 100.13794898986816,
+    "p75_delta_ms": 100.22211074829102,
+    "p95_delta_ms": 100.31509399414062,
+    "iqr_delta_ms": 0.08416175842285156,
+    "min_delta_ms": -0.26702880859375,
+    "max_delta_ms": 103.88994216918945,
+    "reordered_packets": 396,
+    "reordering_inversions": 1895,
+    "directions": [
+      {
+        "src_ip": "10.10.1.2",
+        "dst_ip": "10.10.2.2",
+        "matched": 17323,
+        "only_a": 0,
+        "only_b": 73,
+        "median_delta_ms": 100.17895698547363
+      },
+      {
+        "src_ip": "10.10.2.2",
+        "dst_ip": "10.10.1.2",
+        "matched": 950,
+        "only_a": 0,
+        "only_b": 4,
+        "median_delta_ms": -0.018835067749023438
+      }
+    ]
+  },
+  "findings": [
+    {
+      "category": "reordering",
+      "title": "Cross-capture packet reordering",
+      "score": 4,
+      "strength": "moderate",
+      "summary": "Matched packets changed relative order within directional TCP flows.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "reorder-rank-change",
+          "evidence_type": "correlation",
+          "summary": "396 matched packets changed relative rank between capture points.",
+          "weight": 3,
+          "packet_references": [],
+          "attributes": {
+            "reordered_packets": 396,
+            "inversions": 1895
+          }
+        }
+      ],
+      "weakening_evidence": [],
+      "alternative_explanations": [
+        "Capture scheduling effects if observation timestamps or interfaces are not comparable."
+      ],
+      "recommended_checks": [
+        "Inspect affected directional TCP flows.",
+        "Compare TCP out-of-order indicators with cross-capture ranks."
+      ]
+    },
+    {
+      "category": "latency",
+      "title": "Elevated cross-capture timing",
+      "score": 3,
+      "strength": "moderate",
+      "summary": "Matched packet observations show an elevated cross-capture timestamp difference.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "latency-median-high",
+          "evidence_type": "observation",
+          "summary": "Median matched-packet timestamp delta is 100.174 ms.",
+          "weight": 3,
+          "packet_references": [],
+          "attributes": {
+            "median_delta_ms": 100.1741886138916
+          }
+        }
+      ],
+      "weakening_evidence": [],
+      "alternative_explanations": [
+        "Capture-clock offset if captures were recorded on independent systems.",
+        "Queueing or rate shaping rather than fixed propagation delay."
+      ],
+      "recommended_checks": [
+        "Review timing separately by traffic direction.",
+        "Verify capture clocks are aligned.",
+        "Inspect P95, IQR, and standard deviation for jitter."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+scenario:
+  id: corrupt_2pct
+  timestamp: "2026-10-04T16:24:02Z"
+
+classification:
+  fault_class: single
+
+faults:
+  - type: corrupt
+    parameters:
+      - value: 2
+        unit: pct
+
+traffic:
+  ping:
+    count: 20
+    interval_seconds: 0.5
+
+  http:
+    requests: 10
+
+  iperf3:
+    duration_seconds: 20
+    rate_mbps: 10
+
+capture:
+  client_pcap: capture_A_corrupt_2pct.pcap
+  server_pcap: capture_B_corrupt_2pct.pcap
+
+expected:
+  primary_finding: corrupt

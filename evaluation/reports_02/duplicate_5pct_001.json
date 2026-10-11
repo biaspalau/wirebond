@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "capture_a": "lab/generated/duplicate_5pct/capture_A_duplicate_5pct_1.pcap",
+    "capture_b": "lab/generated/duplicate_5pct/capture_B_duplicate_5pct_1.pcap",
+    "target_ip": "10.10.2.2",
+    "exact_matched": 22875,
+    "exact_only_a": 0,
+    "exact_only_b": 902,
+    "eligible_a": 22875,
+    "eligible_b": 23777,
+    "unresolved_a": 0,
+    "unresolved_b": 902,
+    "reconciled_a": 0,
+    "reconciled_b": 0,
+    "interior_unresolved_a": 0,
+    "interior_unresolved_b": 883,
+    "boundary_unresolved_a": 0,
+    "boundary_unresolved_b": 19,
+    "median_delta_ms": 0.14281272888183594,
+    "mean_delta_ms": 0.1103224415596717,
+    "stddev_delta_ms": 0.11141221114531158,
+    "p25_delta_ms": 0.003814697265625,
+    "p75_delta_ms": 0.1800060272216797,
+    "p95_delta_ms": 0.25010108947753906,
+    "iqr_delta_ms": 0.1761913299560547,
+    "min_delta_ms": -0.2460479736328125,
+    "max_delta_ms": 0.43010711669921875,
+    "reordered_packets": 3458,
+    "reordering_inversions": 6428,
+    "directions": [
+      {
+        "src_ip": "10.10.1.2",
+        "dst_ip": "10.10.2.2",
+        "matched": 17361,
+        "only_a": 0,
+        "only_b": 902,
+        "median_delta_ms": 0.1628398895263672
+      },
+      {
+        "src_ip": "10.10.2.2",
+        "dst_ip": "10.10.1.2",
+        "matched": 5514,
+        "only_a": 0,
+        "only_b": 0,
+        "median_delta_ms": -0.06198883056640625
+      }
+    ]
+  },
+  "findings": [
+    {
+      "category": "reordering",
+      "title": "Cross-capture packet reordering",
+      "score": 4,
+      "strength": "moderate",
+      "summary": "Matched packets changed relative order within directional TCP flows.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "reorder-rank-change",
+          "evidence_type": "correlation",
+          "summary": "3458 matched packets changed relative rank between capture points.",
+          "weight": 3,
+          "packet_references": [],
+          "attributes": {
+            "reordered_packets": 3458,
+            "inversions": 6428
+          }
+        }
+      ],
+      "weakening_evidence": [],
+      "alternative_explanations": [
+        "Capture scheduling effects if observation timestamps or interfaces are not comparable."
+      ],
+      "recommended_checks": [
+        "Inspect affected directional TCP flows.",
+        "Compare TCP out-of-order indicators with cross-capture ranks."
+      ]
+    },
+    {
+      "category": "duplication",
+      "title": "Additional downstream packet observations",
+      "score": 3,
+      "strength": "moderate",
+      "summary": "Additional downstream observations remain unresolved after segmentation-aware reconciliation.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "duplicate-interior-b",
+          "evidence_type": "correlation",
+          "summary": "883 downstream observations remain unresolved away from capture boundaries.",
+          "weight": 3,
+          "packet_references": [],
+          "attributes": {}
+        },
+        {
+          "evidence_id": "duplicate-directional-asymmetry",
+          "evidence_type": "correlation",
+          "summary": "Unresolved observations occur only on the downstream side.",
+          "weight": 2,
+          "packet_references": [],
+          "attributes": {}
+        }
+      ],
+      "weakening_evidence": [
+        {
+          "evidence_id": "duplicate-boundary-risk",
+          "evidence_type": "artifact_risk",
+          "summary": "19 downstream observations occur near a capture boundary.",
+          "weight": -2,
+          "packet_references": [],
+          "attributes": {}
+        }
+      ],
+      "alternative_explanations": [
+        "Capture-boundary mismatch.",
+        "Unmodeled packet transformation."
+      ],
+      "recommended_checks": [
+        "Inspect repeated full packet fingerprints.",
+        "Compare IPv4 ID and TCP sequence ranges.",
+        "Verify whether repeated observations occur throughout the trace or only at capture boundaries."
+      ]
+    }
+  ]
+}

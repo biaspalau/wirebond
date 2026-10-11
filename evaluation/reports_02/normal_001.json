@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "capture_a": "lab/generated/normal/capture_A_normal_1.pcap",
+    "capture_b": "lab/generated/normal/capture_B_normal_1.pcap",
+    "target_ip": "10.10.2.2",
+    "exact_matched": 18229,
+    "exact_only_a": 0,
+    "exact_only_b": 0,
+    "eligible_a": 18229,
+    "eligible_b": 18229,
+    "unresolved_a": 0,
+    "unresolved_b": 0,
+    "reconciled_a": 0,
+    "reconciled_b": 0,
+    "interior_unresolved_a": 0,
+    "interior_unresolved_b": 0,
+    "boundary_unresolved_a": 0,
+    "boundary_unresolved_b": 0,
+    "median_delta_ms": 0.13589859008789062,
+    "mean_delta_ms": 0.133346351176963,
+    "stddev_delta_ms": 0.06544157259611079,
+    "p25_delta_ms": 0.10895729064941406,
+    "p75_delta_ms": 0.16617774963378906,
+    "p95_delta_ms": 0.20194053649902344,
+    "iqr_delta_ms": 0.057220458984375,
+    "min_delta_ms": -0.17380714416503906,
+    "max_delta_ms": 0.86212158203125,
+    "reordered_packets": 91,
+    "reordering_inversions": 141,
+    "directions": [
+      {
+        "src_ip": "10.10.1.2",
+        "dst_ip": "10.10.2.2",
+        "matched": 17363,
+        "only_a": 0,
+        "only_b": 0,
+        "median_delta_ms": 0.1380443572998047
+      },
+      {
+        "src_ip": "10.10.2.2",
+        "dst_ip": "10.10.1.2",
+        "matched": 866,
+        "only_a": 0,
+        "only_b": 0,
+        "median_delta_ms": -0.0054836273193359375
+      }
+    ]
+  },
+  "findings": [
+    {
+      "category": "reordering",
+      "title": "Cross-capture packet reordering",
+      "score": 4,
+      "strength": "moderate",
+      "summary": "Matched packets changed relative order within directional TCP flows.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "reorder-rank-change",
+          "evidence_type": "correlation",
+          "summary": "91 matched packets changed relative rank between capture points.",
+          "weight": 3,
+          "packet_references": [],
+          "attributes": {
+            "reordered_packets": 91,
+            "inversions": 141
+          }
+        }
+      ],
+      "weakening_evidence": [],
+      "alternative_explanations": [
+        "Capture scheduling effects if observation timestamps or interfaces are not comparable."
+      ],
+      "recommended_checks": [
+        "Inspect affected directional TCP flows.",
+        "Compare TCP out-of-order indicators with cross-capture ranks."
+      ]
+    }
+  ]
+}

@@ -249,8 +249,49 @@ def compare_captures(
             capture_end=stats_b.end_time,
         )
 
+        # Aggregate TCP ordering analysis is retained for descriptive
+        # reporting. The findings engine uses the payload-specific
+        # measurements below as stronger evidence of data-path reordering.
         reordering = detect_reordering(
             comparison.matched
+        )
+
+        # ------------------------------------------------------------
+        # Payload-bearing versus ACK/control ordering
+        # ------------------------------------------------------------
+        #
+        # Aggregate ordering changes are retained for descriptive
+        # analysis, but payload-bearing packet order is stronger
+        # evidence of actual data-path reordering.
+        #
+        # ACK/control packets may change relative order as a secondary
+        # consequence of loss, retransmissions, delayed acknowledgments,
+        # or other TCP behavior.
+
+        payload_matches = [
+            match
+            for match in comparison.matched
+            if (
+                match.packet_a.payload_length
+                or 0
+            ) > 0
+        ]
+
+        control_matches = [
+            match
+            for match in comparison.matched
+            if (
+                match.packet_a.payload_length
+                or 0
+            ) == 0
+        ]
+
+        payload_reordering = detect_reordering(
+            payload_matches
+        )
+
+        control_reordering = detect_reordering(
+            control_matches
         )
 
         ranges = reconcile_sequence_ranges(
@@ -332,12 +373,33 @@ def compare_captures(
             iqr_delta_ms=timing.iqr_delta_ms,
             min_delta_ms=timing.min_delta_ms,
             max_delta_ms=timing.max_delta_ms,
+
+            # Aggregate TCP order observations.
             reordered_packets=(
                 reordering.packets_with_rank_change
             ),
             reordering_inversions=(
                 reordering.inversion_count
             ),
+
+            # Payload-bearing packet order is the stronger
+            # data-path reordering signal.
+            payload_reordering_matched=(
+                payload_reordering.matched_packets
+            ),
+            payload_reordered_packets=(
+                payload_reordering.packets_with_rank_change
+            ),
+            payload_reordering_inversions=(
+                payload_reordering.inversion_count
+            ),
+
+            # ACK/control ordering is retained as context but should
+            # not independently create a reordering finding.
+            control_reordering_inversions=(
+                control_reordering.inversion_count
+            ),
+
             directions=direction_snapshots,
         )
 
@@ -521,6 +583,52 @@ def compare_captures(
             f"{reordering.inversion_count}"
         )
 
+        print()
+
+        print(
+            f"Payload packets analyzed:        "
+            f"{payload_reordering.matched_packets}"
+        )
+
+        print(
+            f"Payload packets rank-changed:    "
+            f"{payload_reordering.packets_with_rank_change}"
+        )
+
+        if payload_reordering.matched_packets:
+            payload_rank_change_rate = (
+                payload_reordering.packets_with_rank_change
+                / payload_reordering.matched_packets
+                * 100
+            )
+        else:
+            payload_rank_change_rate = 0.0
+
+        print(
+            f"Payload rank-change rate:        "
+            f"{payload_rank_change_rate:.3f}%"
+        )
+
+        print(
+            f"Payload ordering inversions:     "
+            f"{payload_reordering.inversion_count}"
+        )
+
+        print(
+            f"ACK/control packets analyzed:    "
+            f"{control_reordering.matched_packets}"
+        )
+
+        print(
+            f"ACK/control rank-changed:        "
+            f"{control_reordering.packets_with_rank_change}"
+        )
+
+        print(
+            f"ACK/control inversions:          "
+            f"{control_reordering.inversion_count}"
+        )
+
         reordered_flows = [
             result
             for result in reordering.flow_results
@@ -565,6 +673,10 @@ def compare_captures(
         print(
             "Observed timestamp deltas are not assumed to be true "
             "one-way network delay unless capture clocks are aligned."
+        )
+        print(
+            "ACK/control packet order changes are reported separately "
+            "and do not independently establish payload reordering."
         )
 
         print()

@@ -1,6 +1,6 @@
 scenario:
-  id: mix_loss_5pct_delay_250ms
-  timestamp: "2026-10-04T16:38:31Z"
+  id: mix_loss_5prc_delay_250ms
+  timestamp: "2026-09-17T04:10:34Z"
 
 classification:
   fault_class: mixed
@@ -9,7 +9,7 @@ faults:
   - type: loss
     parameters:
       - value: 5
-        unit: pct
+        unit: prc
   - type: delay
     parameters:
       - value: 250
@@ -28,8 +28,8 @@ traffic:
     rate_mbps: 10
 
 capture:
-  client_pcap: capture_A_mix_loss_5pct_delay_250ms.pcap
-  server_pcap: capture_B_mix_loss_5pct_delay_250ms.pcap
+  client_pcap: capture_A_mix_loss_5prc_delay_250ms.pcap
+  server_pcap: capture_B_mix_loss_5prc_delay_250ms.pcap
 
 expected:
   primary_finding: mixed

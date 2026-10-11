@@ -45,4 +45,15 @@ class FindingContext:
     reordered_packets: int
     reordering_inversions: int
 
+    # Stronger data-path ordering evidence calculated only from
+    # payload-bearing matched TCP packets.
+    payload_reordering_matched: int
+    payload_reordered_packets: int
+    payload_reordering_inversions: int
+
+    # Retained as diagnostic context. ACK/control ordering changes can
+    # occur as a secondary TCP effect and should not independently
+    # establish packet reordering.
+    control_reordering_inversions: int
+
     directions: tuple[DirectionFindingContext, ...] = ()

@@ -49,6 +49,71 @@
   },
   "findings": [
     {
+      "category": "packet_disappearance",
+      "title": "Packet disappearance between capture points",
+      "score": 5,
+      "strength": "moderate",
+      "summary": "Upstream observations remain unresolved after exact and TCP sequence-range reconciliation.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "loss-interior-a",
+          "evidence_type": "correlation",
+          "summary": "143 upstream observations remain unresolved downstream away from capture boundaries.",
+          "weight": 2,
+          "packet_references": [],
+          "attributes": {
+            "interior_unresolved_a": 143,
+            "unresolved_a": 146,
+            "interior_ratio": 0.9794520547945206
+          }
+        },
+        {
+          "evidence_id": "loss-multiple-interior",
+          "evidence_type": "correlation",
+          "summary": "Multiple interior upstream observations remain unresolved downstream.",
+          "weight": 1,
+          "packet_references": [],
+          "attributes": {
+            "interior_unresolved_a": 143
+          }
+        },
+        {
+          "evidence_id": "loss-interior-dominant",
+          "evidence_type": "correlation",
+          "summary": "97.9% of unresolved upstream observations occur in the capture interior.",
+          "weight": 1,
+          "packet_references": [],
+          "attributes": {
+            "interior_ratio": 0.9794520547945206
+          }
+        },
+        {
+          "evidence_id": "loss-directional-asymmetry",
+          "evidence_type": "correlation",
+          "summary": "Unresolved observations are strongly asymmetric toward the upstream side.",
+          "weight": 1,
+          "packet_references": [],
+          "attributes": {
+            "unresolved_a": 146,
+            "unresolved_b": 0,
+            "reverse_ratio": 0.0
+          }
+        }
+      ],
+      "weakening_evidence": [],
+      "alternative_explanations": [
+        "Capture loss at the downstream observation point.",
+        "Packet transformation not yet modeled by WireBond.",
+        "Retransmission or offload behavior not fully represented by the current reconciliation stage."
+      ],
+      "recommended_checks": [
+        "Inspect retransmissions for the affected TCP sequence ranges.",
+        "Review duplicate ACK and SACK behavior.",
+        "Check capture-interface drop statistics if available.",
+        "Confirm that unresolved observations are distributed throughout the capture rather than concentrated at boundaries."
+      ]
+    },
+    {
       "category": "reordering",
       "title": "Cross-capture packet reordering",
       "score": 4,
@@ -77,78 +142,37 @@
       ]
     },
     {
-      "category": "packet_disappearance",
-      "title": "Packet disappearance between capture points",
-      "score": 3,
-      "strength": "moderate",
-      "summary": "Upstream observations remain unresolved after exact and sequence-range reconciliation.",
-      "supporting_evidence": [
-        {
-          "evidence_id": "loss-interior-a",
-          "evidence_type": "correlation",
-          "summary": "143 upstream observations remain unresolved downstream away from capture boundaries.",
-          "weight": 3,
-          "packet_references": [],
-          "attributes": {
-            "interior_unresolved_a": 143
-          }
-        },
-        {
-          "evidence_id": "loss-directional-asymmetry",
-          "evidence_type": "correlation",
-          "summary": "Unresolved observations occur only on the upstream side.",
-          "weight": 2,
-          "packet_references": [],
-          "attributes": {}
-        }
-      ],
-      "weakening_evidence": [
-        {
-          "evidence_id": "loss-boundary-risk",
-          "evidence_type": "artifact_risk",
-          "summary": "3 unresolved upstream observations occur near a capture boundary.",
-          "weight": -2,
-          "packet_references": [],
-          "attributes": {}
-        }
-      ],
-      "alternative_explanations": [
-        "Capture loss at the downstream observation point.",
-        "Packet transformation not yet modeled by WireBond."
-      ],
-      "recommended_checks": [
-        "Inspect retransmissions for the affected TCP sequence ranges.",
-        "Review duplicate ACK and SACK behavior.",
-        "Check capture-interface drop statistics if available."
-      ]
-    },
-    {
       "category": "latency",
       "title": "Elevated cross-capture timing",
       "score": 2,
       "strength": "weak",
-      "summary": "Matched packet observations show an elevated cross-capture timestamp difference.",
+      "summary": "Cross-capture packet timing shows elevated observed timestamp deltas in at least one sufficiently supported traffic direction.",
       "supporting_evidence": [
         {
-          "evidence_id": "latency-median-elevated",
+          "evidence_id": "latency-directional-elevated",
           "evidence_type": "observation",
-          "summary": "Median matched-packet timestamp delta is elevated at 20.084 ms.",
+          "summary": "A well-supported traffic direction shows a median cross-capture timestamp delta of 20.114 ms.",
           "weight": 2,
           "packet_references": [],
           "attributes": {
-            "median_delta_ms": 20.084142684936523
+            "src_ip": "10.10.1.2",
+            "dst_ip": "10.10.2.2",
+            "matched_packets": 3002,
+            "median_delta_ms": 20.11394500732422
           }
         }
       ],
       "weakening_evidence": [],
       "alternative_explanations": [
-        "Capture-clock offset if captures were recorded on independent systems.",
-        "Queueing or rate shaping rather than fixed propagation delay."
+        "Capture clock offset or drift between observation points.",
+        "Host scheduling or capture buffering effects.",
+        "Queueing or traffic shaping between capture points."
       ],
       "recommended_checks": [
-        "Review timing separately by traffic direction.",
-        "Verify capture clocks are aligned.",
-        "Inspect P95, IQR, and standard deviation for jitter."
+        "Verify that capture clocks are synchronized.",
+        "Inspect directional timing distributions separately.",
+        "Compare the affected direction against a normal baseline.",
+        "Check queueing, shaping, and interface utilization telemetry."
       ]
     }
   ]

@@ -1,6 +1,6 @@
 scenario:
   id: jitter_10ms
-  timestamp: "2026-10-04T16:31:47Z"
+  timestamp: "2026-09-17T03:59:03Z"
 
 classification:
   fault_class: single

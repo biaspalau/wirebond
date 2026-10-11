@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "capture_a": "lab/generated/mix_loss_5pct_jitter_25ms/capture_A_mix_loss_5pct_jitter_25ms_1.pcap",
+    "capture_b": "lab/generated/mix_loss_5pct_jitter_25ms/capture_B_mix_loss_5pct_jitter_25ms_1.pcap",
+    "target_ip": "10.10.2.2",
+    "exact_matched": 2842,
+    "exact_only_a": 83,
+    "exact_only_b": 0,
+    "eligible_a": 2925,
+    "eligible_b": 2842,
+    "unresolved_a": 83,
+    "unresolved_b": 0,
+    "reconciled_a": 0,
+    "reconciled_b": 0,
+    "interior_unresolved_a": 80,
+    "interior_unresolved_b": 0,
+    "boundary_unresolved_a": 3,
+    "boundary_unresolved_b": 0,
+    "median_delta_ms": 27.706503868103027,
+    "mean_delta_ms": 26.663204383715872,
+    "stddev_delta_ms": 27.346119658231242,
+    "p25_delta_ms": -0.008106231689453125,
+    "p75_delta_ms": 51.85216665267944,
+    "p95_delta_ms": 70.75047492980957,
+    "iqr_delta_ms": 51.8602728843689,
+    "min_delta_ms": -0.33402442932128906,
+    "max_delta_ms": 75.06489753723145,
+    "reordered_packets": 991,
+    "reordering_inversions": 940,
+    "directions": [
+      {
+        "src_ip": "10.10.1.2",
+        "dst_ip": "10.10.2.2",
+        "matched": 1497,
+        "only_a": 83,
+        "only_b": 0,
+        "median_delta_ms": 50.74501037597656
+      },
+      {
+        "src_ip": "10.10.2.2",
+        "dst_ip": "10.10.1.2",
+        "matched": 1345,
+        "only_a": 0,
+        "only_b": 0,
+        "median_delta_ms": -0.008821487426757812
+      }
+    ]
+  },
+  "findings": [
+    {
+      "category": "packet_disappearance",
+      "title": "Packet disappearance between capture points",
+      "score": 5,
+      "strength": "moderate",
+      "summary": "Upstream observations remain unresolved after exact and TCP sequence-range reconciliation.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "loss-interior-a",
+          "evidence_type": "correlation",
+          "summary": "80 upstream observations remain unresolved downstream away from capture boundaries.",
+          "weight": 2,
+          "packet_references": [],
+          "attributes": {
+            "interior_unresolved_a": 80,
+            "unresolved_a": 83,
+            "interior_ratio": 0.963855421686747
+          }
+        },
+        {
+          "evidence_id": "loss-multiple-interior",
+          "evidence_type": "correlation",
+          "summary": "Multiple interior upstream observations remain unresolved downstream.",
+          "weight": 1,
+          "packet_references": [],
+          "attributes": {
+            "interior_unresolved_a": 80
+          }
+        },
+        {
+          "evidence_id": "loss-interior-dominant",
+          "evidence_type": "correlation",
+          "summary": "96.4% of unresolved upstream observations occur in the capture interior.",
+          "weight": 1,
+          "packet_references": [],
+          "attributes": {
+            "interior_ratio": 0.963855421686747
+          }
+        },
+        {
+          "evidence_id": "loss-directional-asymmetry",
+          "evidence_type": "correlation",
+          "summary": "Unresolved observations are strongly asymmetric toward the upstream side.",
+          "weight": 1,
+          "packet_references": [],
+          "attributes": {
+            "unresolved_a": 83,
+            "unresolved_b": 0,
+            "reverse_ratio": 0.0
+          }
+        }
+      ],
+      "weakening_evidence": [],
+      "alternative_explanations": [
+        "Capture loss at the downstream observation point.",
+        "Packet transformation not yet modeled by WireBond.",
+        "Retransmission or offload behavior not fully represented by the current reconciliation stage."
+      ],
+      "recommended_checks": [
+        "Inspect retransmissions for the affected TCP sequence ranges.",
+        "Review duplicate ACK and SACK behavior.",
+        "Check capture-interface drop statistics if available.",
+        "Confirm that unresolved observations are distributed throughout the capture rather than concentrated at boundaries."
+      ]
+    },
+    {
+      "category": "reordering",
+      "title": "Cross-capture packet reordering",
+      "score": 4,
+      "strength": "moderate",
+      "summary": "Matched packets changed relative order within directional TCP flows.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "reorder-rank-change",
+          "evidence_type": "correlation",
+          "summary": "991 matched packets changed relative rank between capture points.",
+          "weight": 3,
+          "packet_references": [],
+          "attributes": {
+            "reordered_packets": 991,
+            "inversions": 940
+          }
+        }
+      ],
+      "weakening_evidence": [],
+      "alternative_explanations": [
+        "Capture scheduling effects if observation timestamps or interfaces are not comparable."
+      ],
+      "recommended_checks": [
+        "Inspect affected directional TCP flows.",
+        "Compare TCP out-of-order indicators with cross-capture ranks."
+      ]
+    },
+    {
+      "category": "latency",
+      "title": "Elevated cross-capture timing",
+      "score": 3,
+      "strength": "moderate",
+      "summary": "Matched packet observations show an elevated cross-capture timestamp difference.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "latency-median-elevated",
+          "evidence_type": "observation",
+          "summary": "Median matched-packet timestamp delta is elevated at 27.707 ms.",
+          "weight": 2,
+          "packet_references": [],
+          "attributes": {
+            "median_delta_ms": 27.706503868103027
+          }
+        },
+        {
+          "evidence_id": "latency-tail-spread",
+          "evidence_type": "observation",
+          "summary": "Upper timing distribution is substantially above the median.",
+          "weight": 1,
+          "packet_references": [],
+          "attributes": {
+            "median_delta_ms": 27.706503868103027,
+            "p95_delta_ms": 70.75047492980957
+          }
+        }
+      ],
+      "weakening_evidence": [],
+      "alternative_explanations": [
+        "Capture-clock offset if captures were recorded on independent systems.",
+        "Queueing or rate shaping rather than fixed propagation delay."
+      ],
+      "recommended_checks": [
+        "Review timing separately by traffic direction.",
+        "Verify capture clocks are aligned.",
+        "Inspect P95, IQR, and standard deviation for jitter."
+      ]
+    }
+  ]
+}

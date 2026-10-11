@@ -1,0 +1,31 @@
+scenario:
+  id: loss_10pct
+  timestamp: "2026-10-04T16:34:18Z"
+
+classification:
+  fault_class: single
+
+faults:
+  - type: loss
+    parameters:
+      - value: 10
+        unit: pct
+
+traffic:
+  ping:
+    count: 20
+    interval_seconds: 0.5
+
+  http:
+    requests: 10
+
+  iperf3:
+    duration_seconds: 20
+    rate_mbps: 10
+
+capture:
+  client_pcap: capture_A_loss_10pct.pcap
+  server_pcap: capture_B_loss_10pct.pcap
+
+expected:
+  primary_finding: loss

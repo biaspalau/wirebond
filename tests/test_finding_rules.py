@@ -23,6 +23,10 @@ def base_context(**overrides: object) -> FindingContext:
         "iqr_delta_ms": 0.01,
         "reordered_packets": 0,
         "reordering_inversions": 0,
+        "payload_reordering_matched": 0,
+        "payload_reordered_packets": 0,
+        "payload_reordering_inversions": 0,
+        "control_reordering_inversions": 0,
         "directions": (),
     }
 
@@ -72,6 +76,9 @@ def test_reordering_generates_reordering() -> None:
         base_context(
             reordered_packets=20,
             reordering_inversions=12,
+            payload_reordering_matched=1000,
+            payload_reordered_packets=20,
+            payload_reordering_inversions=12,
         )
     )
 
@@ -89,7 +96,7 @@ def test_no_signal_returns_insufficient_evidence() -> None:
     )
 
 
-def test_boundary_evidence_weakens_loss() -> None:
+def test_boundary_only_evidence_returns_insufficient_evidence() -> None:
     findings = generate_findings(
         base_context(
             unresolved_a=10,
@@ -103,12 +110,9 @@ def test_boundary_evidence_weakens_loss() -> None:
         == FindingCategory.INSUFFICIENT_EVIDENCE
     )
 
-def test_small_relative_timing_variation_is_not_latency() -> None:
-    """Tiny timing values must not create a latency finding.
 
-    A large percentage increase between very small values is not
-    sufficient evidence of meaningful path latency.
-    """
+def test_small_relative_timing_variation_is_not_latency() -> None:
+    """Tiny timing values must not create a latency finding."""
 
     findings = generate_findings(
         base_context(
@@ -123,6 +127,8 @@ def test_small_relative_timing_variation_is_not_latency() -> None:
         findings[0].category
         == FindingCategory.INSUFFICIENT_EVIDENCE
     )
+
+
 def test_loss_jitter_small_reverse_residual_keeps_strong_disappearance() -> None:
     """A tiny B-side residual should not erase strong A-side evidence."""
 
@@ -173,10 +179,7 @@ def test_small_boundary_fraction_does_not_penalize_loss() -> None:
     )
 
     assert disappearance.score == 5
-
-    assert not (
-        disappearance.weakening_evidence
-    )
+    assert not disappearance.weakening_evidence
 
 
 def test_boundary_dominant_unresolved_does_not_create_loss_finding() -> None:
@@ -219,9 +222,8 @@ def test_material_boundary_fraction_weakens_disappearance() -> None:
         )
     )
 
-    assert (
-        disappearance.weakening_evidence
-    )
+    assert disappearance.weakening_evidence
+
 
 def test_directional_latency_detects_hidden_global_median() -> None:
     """Directional timing should detect impairment hidden by global mixing."""
@@ -260,6 +262,7 @@ def test_directional_latency_detects_hidden_global_median() -> None:
 
     assert latency.score >= 2
 
+
 def test_normal_directional_timing_does_not_create_latency() -> None:
     """Sub-millisecond directional timing should remain normal."""
 
@@ -294,6 +297,7 @@ def test_normal_directional_timing_does_not_create_latency() -> None:
         for finding in findings
     )
 
+
 def test_negative_directional_delta_uses_magnitude() -> None:
     """Reverse-direction observation order can produce a negative delta."""
 
@@ -320,6 +324,7 @@ def test_negative_directional_delta_uses_magnitude() -> None:
         for finding in findings
     )
 
+
 def test_tiny_directional_sample_does_not_establish_latency() -> None:
     """A few timing samples should not create a directional finding."""
 
@@ -345,3 +350,109 @@ def test_tiny_directional_sample_does_not_establish_latency() -> None:
         finding.category != FindingCategory.LATENCY
         for finding in findings
     )
+
+
+def test_ack_only_order_changes_do_not_create_reordering() -> None:
+    """ACK/control ordering changes alone are insufficient."""
+
+    findings = generate_findings(
+        base_context(
+            reordered_packets=7,
+            reordering_inversions=4,
+            payload_reordering_matched=4902,
+            payload_reordered_packets=0,
+            payload_reordering_inversions=0,
+            control_reordering_inversions=4,
+        )
+    )
+
+    assert all(
+        finding.category != FindingCategory.REORDERING
+        for finding in findings
+    )
+
+
+def test_tiny_payload_order_change_does_not_create_reordering() -> None:
+    """One isolated payload inversion should remain insufficient."""
+
+    findings = generate_findings(
+        base_context(
+            reordered_packets=12,
+            reordering_inversions=8,
+            payload_reordering_matched=2051,
+            payload_reordered_packets=2,
+            payload_reordering_inversions=1,
+            control_reordering_inversions=7,
+        )
+    )
+
+    assert all(
+        finding.category != FindingCategory.REORDERING
+        for finding in findings
+    )
+
+
+def test_payload_reordering_creates_finding() -> None:
+    """Controlled reorder scenario contains payload-bearing evidence."""
+
+    findings = generate_findings(
+        base_context(
+            reordered_packets=9,
+            reordering_inversions=7,
+            payload_reordering_matched=1094,
+            payload_reordered_packets=9,
+            payload_reordering_inversions=7,
+            control_reordering_inversions=0,
+        )
+    )
+
+    reorder = next(
+        finding
+        for finding in findings
+        if finding.category == FindingCategory.REORDERING
+    )
+
+    assert reorder.score == 3
+
+
+def test_weak_but_repeated_payload_reordering_is_preserved() -> None:
+    """Reorder+loss retains enough payload evidence to remain detectable."""
+
+    findings = generate_findings(
+        base_context(
+            reordered_packets=11,
+            reordering_inversions=8,
+            payload_reordering_matched=2962,
+            payload_reordered_packets=4,
+            payload_reordering_inversions=2,
+            control_reordering_inversions=6,
+        )
+    )
+
+    assert any(
+        finding.category == FindingCategory.REORDERING
+        for finding in findings
+    )
+
+
+def test_large_jitter_induced_payload_reordering_is_observable() -> None:
+    """Large payload order changes remain a valid observable finding."""
+
+    findings = generate_findings(
+        base_context(
+            reordered_packets=775,
+            reordering_inversions=726,
+            payload_reordering_matched=1233,
+            payload_reordered_packets=740,
+            payload_reordering_inversions=702,
+            control_reordering_inversions=17,
+        )
+    )
+
+    reorder = next(
+        finding
+        for finding in findings
+        if finding.category == FindingCategory.REORDERING
+    )
+
+    assert reorder.score == 4

@@ -1,0 +1,68 @@
+
+========================================================================================
+Reordering Diagnostic
+========================================================================================
+Exact matched packets: 8810
+
+Fingerprint Identity
+----------------------------------------------------------------------------------------
+Unique-fingerprint matches:      8810
+Ambiguous/repeated matches:      0
+Repeated fingerprint identities: 0
+Ambiguous match fraction:        0.000%
+
+Aggregate Reordering
+----------------------------------------------------------------------------------------
+Flows analyzed:                  24
+Matched packets analyzed:        8810
+Packets with rank change:        7
+Rank-change rate:                0.0795%
+Ordering inversions:             4
+
+TCP Payload Composition
+----------------------------------------------------------------------------------------
+Payload-bearing exact matches: 4912
+ACK/control exact matches:      3898
+Payload-bearing fraction:       55.755%
+ACK/control fraction:           44.245%
+
+Payload-Bearing Reordering
+----------------------------------------------------------------------------------------
+Flows analyzed:           13
+Matched packets analyzed: 4902
+Rank-changed packets:     0
+Rank-change rate:         0.0000%
+Ordering inversions:      0
+
+ACK/Control Reordering
+----------------------------------------------------------------------------------------
+Flows analyzed:           24
+Matched packets analyzed: 3898
+Rank-changed packets:     7
+Rank-change rate:         0.1796%
+Ordering inversions:      4
+
+Flows With Reordering Evidence
+----------------------------------------------------------------------------------------
+Affected flows: 1
+
+1. 10.10.2.2:5201 -> 10.10.1.2:59532
+   tcp_stream: None
+   matched packets: 3802
+   rank-changed packets: 7
+   rank-change rate: 0.1841%
+   inversions: 4
+
+Payload-Bearing Flows With Reordering Evidence
+----------------------------------------------------------------------------------------
+No payload-bearing flows contain ordering inversions.
+
+ACK/Control Flows With Reordering Evidence
+----------------------------------------------------------------------------------------
+Affected ACK/control flows: 1
+
+1. 10.10.2.2:5201 -> 10.10.1.2:59532
+   matched packets: 3802
+   rank-changed packets: 7
+   rank-change rate: 0.1841%
+   inversions: 4

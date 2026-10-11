@@ -1,29 +1,14 @@
-"""Adapters between WireBond analysis snapshots and finding-rule inputs."""
-
-from __future__ import annotations
-
 from wirebond.findings.context import (
     DirectionFindingContext,
     FindingContext,
 )
-from wirebond.findings.snapshot import (
-    ComparisonAnalysisSnapshot,
-)
+from wirebond.findings.snapshot import ComparisonAnalysisSnapshot
 
 
 def finding_context_from_snapshot(
     snapshot: ComparisonAnalysisSnapshot,
 ) -> FindingContext:
-    """Convert deterministic analysis measurements into finding inputs.
-
-    This function intentionally performs no diagnosis.
-
-    Its only responsibility is translating the normalized packet-analysis
-    measurements into the structure consumed by the findings engine.
-
-    Keeping this conversion separate makes the findings rules easier to
-    test because they do not need real PCAP files or TShark.
-    """
+    """Convert normalized comparison measurements into finding context."""
 
     directions = tuple(
         DirectionFindingContext(
@@ -53,5 +38,9 @@ def finding_context_from_snapshot(
         iqr_delta_ms=snapshot.iqr_delta_ms,
         reordered_packets=snapshot.reordered_packets,
         reordering_inversions=snapshot.reordering_inversions,
+        payload_reordering_matched=snapshot.payload_reordering_matched,
+        payload_reordered_packets=snapshot.payload_reordered_packets,
+        payload_reordering_inversions=snapshot.payload_reordering_inversions,
+        control_reordering_inversions=snapshot.control_reordering_inversions,
         directions=directions,
     )
