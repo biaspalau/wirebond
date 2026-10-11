@@ -1,0 +1,141 @@
+
+normal_001
+  required: ['insufficient_evidence']
+  allowed: []
+  predicted: ['insufficient_evidence']
+  primary expected: insufficient_evidence
+  top1: True
+  top2: True
+  TP=1 FP=0 FN=0
+  precision=1.000
+  recall=1.000
+  F1=1.000
+  acceptable set match: True
+
+delay_100ms_001
+  required: ['latency']
+  allowed: []
+  predicted: ['latency']
+  primary expected: latency
+  top1: True
+  top2: True
+  TP=1 FP=0 FN=0
+  precision=1.000
+  recall=1.000
+  F1=1.000
+  acceptable set match: True
+
+loss_10pct_001
+  required: ['packet_disappearance']
+  allowed: []
+  predicted: ['packet_disappearance']
+  primary expected: packet_disappearance
+  top1: True
+  top2: True
+  TP=1 FP=0 FN=0
+  precision=1.000
+  recall=1.000
+  F1=1.000
+  acceptable set match: True
+
+duplicate_5pct_001
+  required: ['duplication']
+  allowed: []
+  predicted: ['duplication']
+  primary expected: duplication
+  top1: True
+  top2: True
+  TP=1 FP=0 FN=0
+  precision=1.000
+  recall=1.000
+  F1=1.000
+  acceptable set match: True
+
+reorder_10pct_001
+  required: ['reordering']
+  allowed: []
+  predicted: ['reordering', 'latency']
+  primary expected: reordering
+  top1: True
+  top2: True
+  TP=1 FP=1 FN=0
+  unexpected: ['latency']
+  precision=0.500
+  recall=1.000
+  F1=0.667
+  acceptable set match: False
+
+mix_loss_5pct_delay_250ms_001
+  required: ['latency', 'packet_disappearance']
+  allowed: []
+  predicted: ['packet_disappearance', 'latency']
+  primary expected: latency
+  top1: False
+  top2: True
+  TP=2 FP=0 FN=0
+  precision=1.000
+  recall=1.000
+  F1=1.000
+  acceptable set match: True
+
+mix_loss_5pct_jitter_25ms_001
+  required: ['latency', 'packet_disappearance']
+  allowed: ['reordering']
+  predicted: ['packet_disappearance', 'reordering', 'latency']
+  primary expected: packet_disappearance
+  top1: True
+  top2: True
+  TP=2 FP=0 FN=0
+  allowed observed: ['reordering']
+  precision=1.000
+  recall=1.000
+  F1=1.000
+  acceptable set match: True
+
+mix_reorder_10pct_loss_5pct_001
+  required: ['packet_disappearance', 'reordering']
+  allowed: []
+  predicted: ['packet_disappearance', 'reordering', 'latency']
+  primary expected: packet_disappearance
+  top1: True
+  top2: True
+  TP=2 FP=1 FN=0
+  unexpected: ['latency']
+  precision=0.667
+  recall=1.000
+  F1=0.800
+  acceptable set match: False
+
+mix_rate_1mbps_delay_50ms_001
+  required: ['latency']
+  allowed: []
+  predicted: ['packet_disappearance', 'latency']
+  primary expected: latency
+  top1: False
+  top2: True
+  TP=1 FP=1 FN=0
+  unexpected: ['packet_disappearance']
+  precision=0.500
+  recall=1.000
+  F1=0.667
+  acceptable set match: False
+
+========================================================================
+Aggregate Evaluation
+========================================================================
+Evaluated scenarios: 9
+Top-1 accuracy: 7/9 (77.78%)
+Top-2 accuracy: 9/9 (100.00%)
+Acceptable-set accuracy: 6/9 (66.67%)
+
+Macro averages
+  Precision: 0.852
+  Recall:    1.000
+  F1:        0.904
+
+Micro averages
+  TP=12 FP=3 FN=0
+  Allowed-secondary observations: 1
+  Precision: 0.800
+  Recall:    1.000
+  F1:        0.889

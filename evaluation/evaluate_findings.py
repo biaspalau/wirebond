@@ -7,8 +7,9 @@ This evaluator measures two different properties:
    - Is it present in the first two findings?
 
 2. Multi-label diagnostic quality
-   - Did WireBond identify all expected findings?
-   - Did WireBond generate extra findings that were not expected?
+   - Did WireBond identify all required findings?
+   - Did WireBond generate unexpected findings?
+   - Did WireBond generate valid allowed-secondary findings?
 
 These measurements are intentionally separate.
 
@@ -22,6 +23,16 @@ may correctly produce both:
     latency
 
 even if one of them is not ranked first.
+
+Some configured impairments may also produce additional observable effects.
+
+For example, jitter may produce measurable payload reordering. If reordering
+is listed as an allowed secondary finding for that scenario, detecting it is
+treated as neutral:
+
+    - it does not increase true positives;
+    - it does not increase false positives;
+    - it does not increase false negatives.
 
 Therefore Top-1 accuracy alone is not sufficient for evaluating WireBond.
 """
@@ -45,9 +56,16 @@ class ScenarioEvaluation:
 
     scenario_id: str
 
+    # Required findings.
     expected: frozenset[str]
+
+    # Findings that are legitimate but not required.
+    allowed: frozenset[str]
+
+    # All categories predicted by WireBond.
     predicted: frozenset[str]
 
+    # Predictions in WireBond score/ranking order.
     ranked_predictions: tuple[str, ...]
 
     primary_expected: str
@@ -59,10 +77,23 @@ class ScenarioEvaluation:
     false_positives: int
     false_negatives: int
 
+    # Allowed-secondary findings actually observed.
+    neutral_findings: frozenset[str]
+
+    # Predicted findings not required or allowed.
+    unexpected_findings: frozenset[str]
+
     precision: float
     recall: float
     f1: float
 
+    # True when:
+    #
+    # 1. every required finding was detected; and
+    # 2. every prediction was either required or explicitly allowed.
+    #
+    # An allowed-secondary observation therefore does not prevent an
+    # otherwise acceptable set match.
     exact_set_match: bool
 
 
@@ -73,7 +104,7 @@ def load_report(
 
     return json.loads(
         path.read_text(
-            encoding="utf-8"
+            encoding="utf-8",
         )
     )
 
@@ -97,7 +128,7 @@ def finding_categories(
         finding["category"]
         for finding in report.get(
             "findings",
-            []
+            [],
         )
     ]
 
@@ -105,42 +136,20 @@ def finding_categories(
 def expected_categories(
     scenario: ScenarioGroundTruth,
 ) -> frozenset[str]:
-    """Build the expected multi-label finding set.
-
-    The existing scenarios.csv already contains:
-
-        primary_expected_finding
-        secondary_expected_finding
-
-    We combine those fields into one expected set.
-
-    Example:
-
-        primary = latency
-        secondary = packet_disappearance
-
-    becomes:
-
-        {
-            "latency",
-            "packet_disappearance",
-        }
-    """
-
-    expected = {
-        scenario.primary_expected_finding
-    }
-
-    if (
-        scenario.secondary_expected_finding
-        is not None
-    ):
-        expected.add(
-            scenario.secondary_expected_finding
-        )
+    """Return the set of findings required for a scenario."""
 
     return frozenset(
-        expected
+        scenario.required_findings
+    )
+
+
+def allowed_categories(
+    scenario: ScenarioGroundTruth,
+) -> frozenset[str]:
+    """Return legitimate secondary findings that are not required."""
+
+    return frozenset(
+        scenario.allowed_findings
     )
 
 
@@ -148,12 +157,7 @@ def safe_divide(
     numerator: int,
     denominator: int,
 ) -> float:
-    """Return a safe ratio.
-
-    Zero denominators should not occur for normal scenario evaluation,
-    but returning 0.0 keeps the evaluator robust to malformed or empty
-    result sets.
-    """
+    """Return a safe ratio."""
 
     if denominator == 0:
         return 0.0
@@ -191,7 +195,14 @@ def evaluate_scenario(
     scenario: ScenarioGroundTruth,
     report: dict,
 ) -> ScenarioEvaluation:
-    """Evaluate one WireBond report against expected findings."""
+    """Evaluate one WireBond report against scenario ground truth.
+
+    Required findings contribute to TP/FN.
+
+    Allowed-secondary findings are neutral.
+
+    Any prediction that is neither required nor allowed contributes to FP.
+    """
 
     ranked = finding_categories(
         report
@@ -205,14 +216,42 @@ def evaluate_scenario(
         scenario
     )
 
+    allowed = allowed_categories(
+        scenario
+    )
+
+    # ------------------------------------------------------------
+    # Ground-truth sanity check
+    # ------------------------------------------------------------
+    #
+    # A finding should not simultaneously be required and merely allowed.
+    # That would make the interpretation of the scenario ambiguous.
+
+    overlap = (
+        expected
+        & allowed
+    )
+
+    if overlap:
+        overlap_text = ", ".join(
+            sorted(
+                overlap
+            )
+        )
+
+        raise ValueError(
+            f"{scenario.scenario_id}: "
+            "findings cannot be both required and allowed: "
+            f"{overlap_text}"
+        )
+
     # ------------------------------------------------------------
     # Ranking metrics
     # ------------------------------------------------------------
     #
-    # Top-1 and Top-2 continue to use the primary expected finding.
+    # Top-1 and Top-2 continue to use the primary required finding.
     #
-    # This lets us separately evaluate ranking quality even when a
-    # scenario legitimately contains multiple expected findings.
+    # Allowed-secondary findings do not change the ranking target.
 
     primary = (
         scenario.primary_expected_finding
@@ -231,15 +270,37 @@ def evaluate_scenario(
     # ------------------------------------------------------------
     # Multi-label classification
     # ------------------------------------------------------------
+    #
+    # Required predicted:
+    #
+    #     true positive
+    #
+    # Required not predicted:
+    #
+    #     false negative
+    #
+    # Allowed predicted:
+    #
+    #     neutral
+    #
+    # Predicted but neither required nor allowed:
+    #
+    #     false positive
 
     true_positive_set = (
         expected
         & predicted
     )
 
+    neutral_set = (
+        allowed
+        & predicted
+    )
+
     false_positive_set = (
         predicted
         - expected
+        - allowed
     )
 
     false_negative_set = (
@@ -274,27 +335,59 @@ def evaluate_scenario(
         recall,
     )
 
+    # ------------------------------------------------------------
+    # Acceptable set match
+    # ------------------------------------------------------------
+    #
+    # This remains named exact_set_match for compatibility with the
+    # existing output, but now means:
+    #
+    # - all required findings are present;
+    # - no unexpected finding is present.
+    #
+    # Zero or more allowed-secondary findings may also be present.
+
+    exact_set_match = (
+        not false_negative_set
+        and not false_positive_set
+    )
+
     return ScenarioEvaluation(
         scenario_id=(
             scenario.scenario_id
         ),
+
         expected=expected,
+        allowed=allowed,
         predicted=predicted,
+
         ranked_predictions=tuple(
             ranked
         ),
+
         primary_expected=primary,
+
         top1_correct=top1_correct,
         top2_correct=top2_correct,
+
         true_positives=tp,
         false_positives=fp,
         false_negatives=fn,
+
+        neutral_findings=frozenset(
+            neutral_set
+        ),
+
+        unexpected_findings=frozenset(
+            false_positive_set
+        ),
+
         precision=precision,
         recall=recall,
         f1=f1,
+
         exact_set_match=(
-            expected
-            == predicted
+            exact_set_match
         ),
     )
 
@@ -337,9 +430,16 @@ def main() -> int:
 
     # Aggregate confusion counts allow us to calculate
     # micro-averaged precision/recall/F1.
+
     total_tp = 0
     total_fp = 0
     total_fn = 0
+
+    # Allowed observations are counted separately so we can report
+    # how frequently legitimate secondary effects occur without
+    # changing precision or recall.
+
+    total_neutral = 0
 
     top1_correct_count = 0
     top2_correct_count = 0
@@ -388,6 +488,10 @@ def main() -> int:
             result.false_negatives
         )
 
+        total_neutral += len(
+            result.neutral_findings
+        )
+
         if result.top1_correct:
             top1_correct_count += 1
 
@@ -403,8 +507,13 @@ def main() -> int:
         )
 
         print(
-            f"  expected: "
+            f"  required: "
             f"{sorted(result.expected)}"
+        )
+
+        print(
+            f"  allowed: "
+            f"{sorted(result.allowed)}"
         )
 
         print(
@@ -433,6 +542,18 @@ def main() -> int:
             f"FN={result.false_negatives}"
         )
 
+        if result.neutral_findings:
+            print(
+                "  allowed observed: "
+                f"{sorted(result.neutral_findings)}"
+            )
+
+        if result.unexpected_findings:
+            print(
+                "  unexpected: "
+                f"{sorted(result.unexpected_findings)}"
+            )
+
         print(
             f"  precision="
             f"{result.precision:.3f}"
@@ -449,7 +570,7 @@ def main() -> int:
         )
 
         print(
-            f"  exact set match: "
+            f"  acceptable set match: "
             f"{result.exact_set_match}"
         )
 
@@ -495,7 +616,7 @@ def main() -> int:
     )
 
     print(
-        "Exact-set accuracy: "
+        "Acceptable-set accuracy: "
         f"{exact_match_count}/{total} "
         f"("
         f"{exact_match_count / total:.2%}"
@@ -545,7 +666,9 @@ def main() -> int:
     # Micro averages
     # ------------------------------------------------------------
     #
-    # All finding decisions across all scenarios are pooled.
+    # All required/unexpected finding decisions across all scenarios
+    # are pooled. Allowed-secondary findings are neutral and excluded
+    # from TP/FP/FN.
 
     micro_precision = safe_divide(
         total_tp,
@@ -569,6 +692,11 @@ def main() -> int:
         f"  TP={total_tp} "
         f"FP={total_fp} "
         f"FN={total_fn}"
+    )
+
+    print(
+        f"  Allowed-secondary observations: "
+        f"{total_neutral}"
     )
 
     print(
