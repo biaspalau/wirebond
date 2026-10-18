@@ -321,17 +321,95 @@ def reconcile_sequence_ranges(
         list[PacketRecord],
     ] = defaultdict(list)
 
+    # ------------------------------------------------------------
+    # Candidate packet pools
+    # ------------------------------------------------------------
+    #
+    # Sequence-range reconciliation is performed after exact packet
+    # matching.
+    #
+    # Originally, candidate coverage was limited to only_a and only_b.
+    # That is too restrictive when packet boundaries differ between
+    # observation points.
+    #
+    # Example:
+    #
+    #     Capture A:
+    #         one 7240-byte TCP observation
+    #
+    #     Capture B:
+    #         several smaller TCP observations
+    #
+    # Some of those B observations may already have been consumed by
+    # exact matching with other A observations. Their TCP bytes still
+    # provide valid evidence that the larger A-side byte range reached
+    # capture B.
+    #
+    # Therefore candidate pools contain:
+    #
+    #     unmatched observations
+    #     +
+    #     exact-matched observations
+    #
+    # Existing time, flow, retransmission, and complete-coverage checks
+    # remain in force.
+
     for packet in only_a:
-        flow = _flow(packet)
+        flow = _flow(
+            packet
+        )
 
         if flow is not None:
-            groups_a[flow].append(packet)
+            groups_a[
+                flow
+            ].append(
+                packet
+            )
 
     for packet in only_b:
-        flow = _flow(packet)
+        flow = _flow(
+            packet
+        )
 
         if flow is not None:
-            groups_b[flow].append(packet)
+            groups_b[
+                flow
+            ].append(
+                packet
+            )
+
+    for match in matched:
+        packet_a = (
+            match.packet_a
+        )
+
+        packet_b = (
+            match.packet_b
+        )
+
+        if packet_a is not None:
+            flow_a = _flow(
+                packet_a
+            )
+
+            if flow_a is not None:
+                groups_a[
+                    flow_a
+                ].append(
+                    packet_a
+                )
+
+        if packet_b is not None:
+            flow_b = _flow(
+                packet_b
+            )
+
+            if flow_b is not None:
+                groups_b[
+                    flow_b
+                ].append(
+                    packet_b
+                )
 
     reconciled_a: list[PacketRecord] = []
     reconciled_b: list[PacketRecord] = []
