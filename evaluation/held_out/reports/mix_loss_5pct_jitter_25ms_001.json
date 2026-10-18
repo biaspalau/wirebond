@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "capture_a": "lab/generated/mix_loss_5pct_jitter_25ms/capture_A_mix_loss_5pct_jitter_25ms_1.pcap",
+    "capture_b": "lab/generated/mix_loss_5pct_jitter_25ms/capture_B_mix_loss_5pct_jitter_25ms_1.pcap",
+    "target_ip": null,
+    "exact_matched": 3118,
+    "exact_only_a": 85,
+    "exact_only_b": 0,
+    "eligible_a": 3203,
+    "eligible_b": 3118,
+    "unresolved_a": 4,
+    "unresolved_b": 0,
+    "reconciled_a": 81,
+    "reconciled_b": 0,
+    "interior_unresolved_a": 1,
+    "interior_unresolved_b": 0,
+    "boundary_unresolved_a": 3,
+    "boundary_unresolved_b": 0,
+    "median_delta_ms": 27.928948402404785,
+    "mean_delta_ms": 26.77977719774913,
+    "stddev_delta_ms": 27.521733186787703,
+    "p25_delta_ms": -0.0050067901611328125,
+    "p75_delta_ms": 52.52540111541748,
+    "p95_delta_ms": 71.11722230911252,
+    "iqr_delta_ms": 52.53040790557861,
+    "min_delta_ms": -0.3581047058105469,
+    "max_delta_ms": 76.70211791992188,
+    "reordered_packets": 1130,
+    "reordering_inversions": 1057,
+    "payload_reordering_matched": 1585,
+    "payload_reordered_packets": 1092,
+    "payload_reordering_inversions": 1029,
+    "control_reordering_inversions": 20,
+    "directions": [
+      {
+        "src_ip": "10.10.1.2",
+        "dst_ip": "10.10.2.2",
+        "matched": 1637,
+        "only_a": 85,
+        "only_b": 0,
+        "median_delta_ms": 51.32699012756348
+      },
+      {
+        "src_ip": "10.10.2.2",
+        "dst_ip": "10.10.1.2",
+        "matched": 1481,
+        "only_a": 0,
+        "only_b": 0,
+        "median_delta_ms": -0.0059604644775390625
+      }
+    ]
+  },
+  "findings": [
+    {
+      "category": "reordering",
+      "title": "Payload packet reordering between capture points",
+      "score": 4,
+      "strength": "moderate",
+      "summary": "Payload-bearing matched TCP packets appear in a different relative order between the two observation points.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "reorder-payload-observed",
+          "evidence_type": "correlation",
+          "summary": "1092 payload-bearing packets changed relative order between capture points, producing 1029 ordering inversions.",
+          "weight": 3,
+          "packet_references": [],
+          "attributes": {
+            "payload_reordered_packets": 1092,
+            "payload_reordering_inversions": 1029,
+            "payload_reordering_matched": 1585
+          }
+        },
+        {
+          "evidence_id": "reorder-payload-sustained",
+          "evidence_type": "correlation",
+          "summary": "Payload-bearing ordering changes are sustained across a larger portion of the matched data traffic.",
+          "weight": 1,
+          "packet_references": [],
+          "attributes": {
+            "payload_rank_change_rate": 0.6889589905362776
+          }
+        }
+      ],
+      "weakening_evidence": [
+        {
+          "evidence_id": "reorder-control-effects",
+          "evidence_type": "artifact_risk",
+          "summary": "Additional ordering changes are present among ACK/control packets and may reflect secondary TCP behavior rather than independent data-path reordering.",
+          "weight": 0,
+          "packet_references": [],
+          "attributes": {
+            "control_reordering_inversions": 20
+          }
+        }
+      ],
+      "alternative_explanations": [
+        "Capture scheduling or buffering differences.",
+        "Host offload behavior affecting observed packet ordering.",
+        "Variable queueing or jitter between capture points."
+      ],
+      "recommended_checks": [
+        "Inspect the affected payload-bearing TCP flow.",
+        "Verify whether order changes persist across repeated captures.",
+        "Compare packet sequence ranges around observed inversions.",
+        "Check queueing, jitter, and interface telemetry."
+      ]
+    },
+    {
+      "category": "latency",
+      "title": "Elevated cross-capture timing",
+      "score": 3,
+      "strength": "moderate",
+      "summary": "Cross-capture packet timing shows elevated observed timestamp deltas in at least one sufficiently supported traffic direction.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "latency-directional-elevated",
+          "evidence_type": "observation",
+          "summary": "A well-supported traffic direction shows a median cross-capture timestamp delta of 51.327 ms.",
+          "weight": 2,
+          "packet_references": [],
+          "attributes": {
+            "src_ip": "10.10.1.2",
+            "dst_ip": "10.10.2.2",
+            "matched_packets": 1637,
+            "median_delta_ms": 51.32699012756348
+          }
+        },
+        {
+          "evidence_id": "latency-timing-spread",
+          "evidence_type": "observation",
+          "summary": "The cross-capture timing distribution shows substantial upper-tail variation.",
+          "weight": 1,
+          "packet_references": [],
+          "attributes": {
+            "median_delta_ms": 27.928948402404785,
+            "p95_delta_ms": 71.11722230911252
+          }
+        }
+      ],
+      "weakening_evidence": [],
+      "alternative_explanations": [
+        "Capture clock offset or drift between observation points.",
+        "Host scheduling or capture buffering effects.",
+        "Queueing or traffic shaping between capture points."
+      ],
+      "recommended_checks": [
+        "Verify that capture clocks are synchronized.",
+        "Inspect directional timing distributions separately.",
+        "Compare the affected direction against a normal baseline.",
+        "Check queueing, shaping, and interface utilization telemetry."
+      ]
+    }
+  ]
+}

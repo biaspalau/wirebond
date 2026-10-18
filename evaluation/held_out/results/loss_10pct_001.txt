@@ -1,0 +1,151 @@
+
+WireBond Capture Comparison
+========================================================================
+Capture A: lab/generated/loss_10pct/capture_A_loss_10pct_1.pcap
+Capture B: lab/generated/loss_10pct/capture_B_loss_10pct_1.pcap
+Scope: global
+Packets at A: 25550
+Packets at B: 23868
+
+Exact Packet Correlation
+------------------------------------------------------------------------
+Eligible TCP packets A:      25507
+Eligible TCP packets B:      23827
+Exact matched packets:       23827
+Exact only at A:               1680
+Exact only at B:                  0
+Exact coverage A -> B:       93.41%
+Exact coverage B -> A:      100.00%
+
+Observed Timestamp Delta
+------------------------------------------------------------------------
+Median:             0.003 ms
+Mean:               0.006 ms
+Std dev:            0.021 ms
+P25:               -0.001 ms
+P75:                0.007 ms
+P95:                0.042 ms
+IQR:                0.008 ms
+Minimum:           -0.192 ms
+Maximum:            0.503 ms
+
+Directional Correlation
+------------------------------------------------------------------------
+
+10.10.1.2 -> 10.10.2.2
+  Exact matched: 15102
+  Only at A:     1653
+  Only at B:     0
+  Median delta:  0.006 ms
+
+10.10.2.2 -> 10.10.1.2
+  Exact matched: 8725
+  Only at A:     27
+  Only at B:     0
+  Median delta:  -0.002 ms
+
+Capture-Boundary Classification
+------------------------------------------------------------------------
+Only-at-A observations
+  Total:       1680
+  Near start:  0
+  Near end:    93
+  Interior:    1587
+
+Only-at-B observations
+  Total:       0
+  Near start:  0
+  Near end:    0
+  Interior:    0
+
+Exact Fingerprint Multiplicity
+------------------------------------------------------------------------
+Fingerprints with count differences:       1680
+Extra exact observations at A:             1680
+Extra exact observations at B:                0
+
+TCP Sequence-Range Reconciliation
+------------------------------------------------------------------------
+Reconciled A observations:       1606
+Reconciled B observations:          0
+Unresolved A observations:         74
+Unresolved B observations:          0
+
+Final Unresolved Boundary Classification
+------------------------------------------------------------------------
+Unresolved-at-A observations
+  Total:       74
+  Near start:  0
+  Near end:    73
+  Interior:    1
+
+Unresolved-at-B observations
+  Total:       0
+  Near start:  0
+  Near end:    0
+  Interior:    0
+
+Cross-Capture Reordering
+------------------------------------------------------------------------
+Directional TCP flows analyzed: 24
+Matched packets analyzed:       23827
+Packets with rank change:        13
+Rank-change rate:                0.055%
+Ordering inversions:             9
+
+Payload packets analyzed:        15059
+Payload packets rank-changed:    0
+Payload rank-change rate:        0.000%
+Payload ordering inversions:     0
+ACK/control packets analyzed:    8758
+ACK/control rank-changed:        13
+ACK/control inversions:          9
+
+Flows with observed order changes:
+  10.10.2.2:5201 -> 10.10.1.2:43798 | packets=8658 rank_changed=13 inversions=9
+
+Interpretation
+------------------------------------------------------------------------
+Exact unmatched observations are not automatically classified as packet loss or duplication.
+Sequence-range reconciliation accounts for some segmentation/coalescing differences between capture points.
+Interior unresolved observations are generally stronger diagnostic evidence than capture-boundary observations.
+Observed timestamp deltas are not assumed to be true one-way network delay unless capture clocks are aligned.
+ACK/control packet order changes are reported separately and do not independently establish payload reordering.
+
+Diagnostic Findings
+========================================================================
+
+1. Packet disappearance between capture points
+   Category: packet_disappearance
+   Evidence strength: weak
+   Score: 1
+   Summary: Upstream observations remain unresolved after exact and TCP sequence-range reconciliation.
+   Supporting evidence:
+     + 1 upstream observations remain unresolved downstream away from capture boundaries. [weight=2]
+     + Unresolved observations are strongly asymmetric toward the upstream side. [weight=1]
+   Weakening evidence:
+     - 98.6% of unresolved upstream observations occur near capture boundaries. [weight=-2]
+   Alternative explanations:
+     * Capture loss at the downstream observation point.
+     * Packet transformation not yet modeled by WireBond.
+     * Retransmission or offload behavior not fully represented by the current reconciliation stage.
+   Recommended checks:
+     -> Inspect retransmissions for the affected TCP sequence ranges.
+     -> Review duplicate ACK and SACK behavior.
+     -> Check capture-interface drop statistics if available.
+     -> Confirm that unresolved observations are distributed throughout the capture rather than concentrated at boundaries.
+
+Sample unresolved observations at A
+------------------------------------------------------------------------
+frame=164 time=1792287332.247698 10.10.1.2:43782 -> 10.10.2.2:5201 seq=0 ack=0 len=0
+frame=25478 time=1792287353.037318 10.10.1.2:43798 -> 10.10.2.2:5201 seq=21736286 ack=1 len=1448
+frame=25479 time=1792287353.037319 10.10.1.2:43798 -> 10.10.2.2:5201 seq=21737734 ack=1 len=1448
+frame=25480 time=1792287353.037384 10.10.2.2:5201 -> 10.10.1.2:43798 seq=1 ack=21739182 len=0
+frame=25481 time=1792287353.037386 10.10.1.2:43798 -> 10.10.2.2:5201 seq=21739182 ack=1 len=1448
+frame=25482 time=1792287353.037387 10.10.1.2:43798 -> 10.10.2.2:5201 seq=21740630 ack=1 len=1448
+frame=25483 time=1792287353.037394 10.10.2.2:5201 -> 10.10.1.2:43798 seq=1 ack=21742078 len=0
+frame=25484 time=1792287353.037395 10.10.1.2:43798 -> 10.10.2.2:5201 seq=21742078 ack=1 len=1448
+frame=25485 time=1792287353.037396 10.10.1.2:43798 -> 10.10.2.2:5201 seq=21743526 ack=1 len=1448
+frame=25486 time=1792287353.037402 10.10.2.2:5201 -> 10.10.1.2:43798 seq=1 ack=21744974 len=0
+
+JSON report written to: evaluation/held_out/reports/loss_10pct_001.json

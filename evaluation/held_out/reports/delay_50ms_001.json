@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "capture_a": "lab/generated/delay_50ms/capture_A_delay_50ms_1.pcap",
+    "capture_b": "lab/generated/delay_50ms/capture_B_delay_50ms_1.pcap",
+    "target_ip": null,
+    "exact_matched": 18059,
+    "exact_only_a": 1,
+    "exact_only_b": 2,
+    "eligible_a": 18060,
+    "eligible_b": 18061,
+    "unresolved_a": 1,
+    "unresolved_b": 2,
+    "reconciled_a": 0,
+    "reconciled_b": 0,
+    "interior_unresolved_a": 0,
+    "interior_unresolved_b": 0,
+    "boundary_unresolved_a": 1,
+    "boundary_unresolved_b": 2,
+    "median_delta_ms": 50.15301704406738,
+    "mean_delta_ms": 48.42443962325302,
+    "stddev_delta_ms": 9.171881317056211,
+    "p25_delta_ms": 50.11916160583496,
+    "p75_delta_ms": 50.19402503967285,
+    "p95_delta_ms": 50.2469539642334,
+    "iqr_delta_ms": 0.07486343383789062,
+    "min_delta_ms": -0.2789497375488281,
+    "max_delta_ms": 51.02801322937012,
+    "reordered_packets": 69,
+    "reordering_inversions": 73,
+    "payload_reordering_matched": 17390,
+    "payload_reordered_packets": 0,
+    "payload_reordering_inversions": 0,
+    "control_reordering_inversions": 73,
+    "directions": [
+      {
+        "src_ip": "10.10.1.2",
+        "dst_ip": "10.10.2.2",
+        "matched": 17434,
+        "only_a": 1,
+        "only_b": 0,
+        "median_delta_ms": 50.1558780670166
+      },
+      {
+        "src_ip": "10.10.2.2",
+        "dst_ip": "10.10.1.2",
+        "matched": 625,
+        "only_a": 0,
+        "only_b": 2,
+        "median_delta_ms": -0.010967254638671875
+      }
+    ]
+  },
+  "findings": [
+    {
+      "category": "latency",
+      "title": "Elevated cross-capture timing",
+      "score": 2,
+      "strength": "weak",
+      "summary": "Cross-capture packet timing shows elevated observed timestamp deltas in at least one sufficiently supported traffic direction.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "latency-directional-elevated",
+          "evidence_type": "observation",
+          "summary": "A well-supported traffic direction shows a median cross-capture timestamp delta of 50.156 ms.",
+          "weight": 2,
+          "packet_references": [],
+          "attributes": {
+            "src_ip": "10.10.1.2",
+            "dst_ip": "10.10.2.2",
+            "matched_packets": 17434,
+            "median_delta_ms": 50.1558780670166
+          }
+        }
+      ],
+      "weakening_evidence": [],
+      "alternative_explanations": [
+        "Capture clock offset or drift between observation points.",
+        "Host scheduling or capture buffering effects.",
+        "Queueing or traffic shaping between capture points."
+      ],
+      "recommended_checks": [
+        "Verify that capture clocks are synchronized.",
+        "Inspect directional timing distributions separately.",
+        "Compare the affected direction against a normal baseline.",
+        "Check queueing, shaping, and interface utilization telemetry."
+      ]
+    }
+  ]
+}

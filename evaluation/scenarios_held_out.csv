@@ -1,0 +1,10 @@
+scenario_id,category,configured_fault,primary_expected_finding,secondary_expected_finding,allowed_secondary_findings,use_for_tuning,use_for_final_eval
+normal_001,healthy,none,insufficient_evidence,,,false,true
+delay_50ms_001,latency,delay_50ms,latency,,,false,true
+delay_100ms_001,latency,delay_100ms,latency,,,false,true
+loss_10pct_001,loss,loss_10pct,packet_disappearance,,,false,true
+duplicate_5pct_001,duplication,duplicate_5pct,duplication,,,false,true
+reorder_10pct_001,reordering,delay_20ms_reorder_10pct,reordering,,latency,false,true
+mix_loss_5pct_delay_250ms_001,mixed,loss_5pct_delay_250ms,latency,packet_disappearance,,false,true
+mix_loss_5pct_jitter_25ms_001,mixed,loss_5pct_delay_50ms_jitter_25ms,packet_disappearance,latency,reordering,false,true
+mix_reorder_10pct_loss_5pct_001,mixed,delay_20ms_reorder_10pct_loss_5pct,packet_disappearance,reordering,latency,false,true

@@ -1,0 +1,168 @@
+
+WireBond Capture Comparison
+========================================================================
+Capture A: lab/generated/delay_100ms/capture_A_delay_100ms_1.pcap
+Capture B: lab/generated/delay_100ms/capture_B_delay_100ms_1.pcap
+Scope: global
+Packets at A: 18080
+Packets at B: 18157
+
+Exact Packet Correlation
+------------------------------------------------------------------------
+Eligible TCP packets A:      18036
+Eligible TCP packets B:      18113
+Exact matched packets:       18036
+Exact only at A:                  0
+Exact only at B:                 77
+Exact coverage A -> B:      100.00%
+Exact coverage B -> A:       99.57%
+
+Observed Timestamp Delta
+------------------------------------------------------------------------
+Median:           100.151 ms
+Mean:              96.241 ms
+Std dev:           19.533 ms
+P25:              100.114 ms
+P75:              100.196 ms
+P95:              100.277 ms
+IQR:                0.082 ms
+Minimum:           -0.146 ms
+Maximum:          104.157 ms
+
+Directional Correlation
+------------------------------------------------------------------------
+
+10.10.1.2 -> 10.10.2.2
+  Exact matched: 17323
+  Only at A:     0
+  Only at B:     74
+  Median delta:  100.153 ms
+
+10.10.2.2 -> 10.10.1.2
+  Exact matched: 713
+  Only at A:     0
+  Only at B:     3
+  Median delta:  -0.011 ms
+
+Capture-Boundary Classification
+------------------------------------------------------------------------
+Only-at-A observations
+  Total:       0
+  Near start:  0
+  Near end:    0
+  Interior:    0
+
+Only-at-B observations
+  Total:       77
+  Near start:  0
+  Near end:    77
+  Interior:    0
+
+Exact Fingerprint Multiplicity
+------------------------------------------------------------------------
+Fingerprints with count differences:         77
+Extra exact observations at A:                0
+Extra exact observations at B:               77
+
+TCP Sequence-Range Reconciliation
+------------------------------------------------------------------------
+Reconciled A observations:          0
+Reconciled B observations:          0
+Unresolved A observations:          0
+Unresolved B observations:         77
+
+Final Unresolved Boundary Classification
+------------------------------------------------------------------------
+Unresolved-at-A observations
+  Total:       0
+  Near start:  0
+  Near end:    0
+  Interior:    0
+
+Unresolved-at-B observations
+  Total:       77
+  Near start:  0
+  Near end:    77
+  Interior:    0
+
+Cross-Capture Reordering
+------------------------------------------------------------------------
+Directional TCP flows analyzed: 24
+Matched packets analyzed:       18036
+Packets with rank change:        113
+Rank-change rate:                0.627%
+Ordering inversions:             155
+
+Payload packets analyzed:        17279
+Payload packets rank-changed:    4
+Payload rank-change rate:        0.023%
+Payload ordering inversions:     3
+ACK/control packets analyzed:    747
+ACK/control rank-changed:        109
+ACK/control inversions:          152
+
+Flows with observed order changes:
+  10.10.1.2:45780 -> 10.10.2.2:5201 | packets=17254 rank_changed=4 inversions=3
+  10.10.2.2:5201 -> 10.10.1.2:45780 | packets=656 rank_changed=109 inversions=152
+
+Interpretation
+------------------------------------------------------------------------
+Exact unmatched observations are not automatically classified as packet loss or duplication.
+Sequence-range reconciliation accounts for some segmentation/coalescing differences between capture points.
+Interior unresolved observations are generally stronger diagnostic evidence than capture-boundary observations.
+Observed timestamp deltas are not assumed to be true one-way network delay unless capture clocks are aligned.
+ACK/control packet order changes are reported separately and do not independently establish payload reordering.
+
+Diagnostic Findings
+========================================================================
+
+1. Elevated cross-capture timing
+   Category: latency
+   Evidence strength: moderate
+   Score: 3
+   Summary: Cross-capture packet timing shows elevated observed timestamp deltas in at least one sufficiently supported traffic direction.
+   Supporting evidence:
+     + A well-supported traffic direction shows a median cross-capture timestamp delta of 100.153 ms. [weight=3]
+   Alternative explanations:
+     * Capture clock offset or drift between observation points.
+     * Host scheduling or capture buffering effects.
+     * Queueing or traffic shaping between capture points.
+   Recommended checks:
+     -> Verify that capture clocks are synchronized.
+     -> Inspect directional timing distributions separately.
+     -> Compare the affected direction against a normal baseline.
+     -> Check queueing, shaping, and interface utilization telemetry.
+
+2. Payload packet reordering between capture points
+   Category: reordering
+   Evidence strength: moderate
+   Score: 3
+   Summary: Payload-bearing matched TCP packets appear in a different relative order between the two observation points.
+   Supporting evidence:
+     + 4 payload-bearing packets changed relative order between capture points, producing 3 ordering inversions. [weight=3]
+   Weakening evidence:
+     - Additional ordering changes are present among ACK/control packets and may reflect secondary TCP behavior rather than independent data-path reordering. [weight=0]
+   Alternative explanations:
+     * Capture scheduling or buffering differences.
+     * Host offload behavior affecting observed packet ordering.
+     * Variable queueing or jitter between capture points.
+   Recommended checks:
+     -> Inspect the affected payload-bearing TCP flow.
+     -> Verify whether order changes persist across repeated captures.
+     -> Compare packet sequence ranges around observed inversions.
+     -> Check queueing, jitter, and interface telemetry.
+
+Sample unresolved observations at B
+------------------------------------------------------------------------
+frame=18045 time=1792287203.533209 10.10.2.2:5201 -> 10.10.1.2:45780 seq=1 ack=24798710 len=0
+frame=18082 time=1792287203.533341 10.10.1.2:45780 -> 10.10.2.2:5201 seq=24850838 ack=1 len=1448
+frame=18083 time=1792287203.533342 10.10.1.2:45780 -> 10.10.2.2:5201 seq=24852286 ack=1 len=1448
+frame=18084 time=1792287203.533343 10.10.1.2:45780 -> 10.10.2.2:5201 seq=24853734 ack=1 len=1448
+frame=18085 time=1792287203.533344 10.10.1.2:45780 -> 10.10.2.2:5201 seq=24855182 ack=1 len=1448
+frame=18086 time=1792287203.533345 10.10.1.2:45780 -> 10.10.2.2:5201 seq=24856630 ack=1 len=1448
+frame=18087 time=1792287203.533346 10.10.1.2:45780 -> 10.10.2.2:5201 seq=24858078 ack=1 len=1448
+frame=18088 time=1792287203.533347 10.10.1.2:45780 -> 10.10.2.2:5201 seq=24859526 ack=1 len=1448
+frame=18089 time=1792287203.533348 10.10.1.2:45780 -> 10.10.2.2:5201 seq=24860974 ack=1 len=1448
+frame=18090 time=1792287203.533349 10.10.1.2:45780 -> 10.10.2.2:5201 seq=24862422 ack=1 len=1448
+
+JSON report written to: evaluation/held_out/reports/delay_100ms_001.json

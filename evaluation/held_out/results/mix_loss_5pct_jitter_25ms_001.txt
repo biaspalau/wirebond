@@ -1,0 +1,172 @@
+
+WireBond Capture Comparison
+========================================================================
+Capture A: lab/generated/mix_loss_5pct_jitter_25ms/capture_A_mix_loss_5pct_jitter_25ms_1.pcap
+Capture B: lab/generated/mix_loss_5pct_jitter_25ms/capture_B_mix_loss_5pct_jitter_25ms_1.pcap
+Scope: global
+Packets at A: 3247
+Packets at B: 3162
+
+Exact Packet Correlation
+------------------------------------------------------------------------
+Eligible TCP packets A:       3203
+Eligible TCP packets B:       3118
+Exact matched packets:        3118
+Exact only at A:                 85
+Exact only at B:                  0
+Exact coverage A -> B:       97.35%
+Exact coverage B -> A:      100.00%
+
+Observed Timestamp Delta
+------------------------------------------------------------------------
+Median:            27.929 ms
+Mean:              26.780 ms
+Std dev:           27.522 ms
+P25:               -0.005 ms
+P75:               52.525 ms
+P95:               71.117 ms
+IQR:               52.530 ms
+Minimum:           -0.358 ms
+Maximum:           76.702 ms
+
+Directional Correlation
+------------------------------------------------------------------------
+
+10.10.1.2 -> 10.10.2.2
+  Exact matched: 1637
+  Only at A:     85
+  Only at B:     0
+  Median delta:  51.327 ms
+
+10.10.2.2 -> 10.10.1.2
+  Exact matched: 1481
+  Only at A:     0
+  Only at B:     0
+  Median delta:  -0.006 ms
+
+Capture-Boundary Classification
+------------------------------------------------------------------------
+Only-at-A observations
+  Total:       85
+  Near start:  0
+  Near end:    3
+  Interior:    82
+
+Only-at-B observations
+  Total:       0
+  Near start:  0
+  Near end:    0
+  Interior:    0
+
+Exact Fingerprint Multiplicity
+------------------------------------------------------------------------
+Fingerprints with count differences:         85
+Extra exact observations at A:               85
+Extra exact observations at B:                0
+
+TCP Sequence-Range Reconciliation
+------------------------------------------------------------------------
+Reconciled A observations:         81
+Reconciled B observations:          0
+Unresolved A observations:          4
+Unresolved B observations:          0
+
+Final Unresolved Boundary Classification
+------------------------------------------------------------------------
+Unresolved-at-A observations
+  Total:       4
+  Near start:  0
+  Near end:    3
+  Interior:    1
+
+Unresolved-at-B observations
+  Total:       0
+  Near start:  0
+  Near end:    0
+  Interior:    0
+
+Cross-Capture Reordering
+------------------------------------------------------------------------
+Directional TCP flows analyzed: 24
+Matched packets analyzed:       3118
+Packets with rank change:        1130
+Rank-change rate:                36.241%
+Ordering inversions:             1057
+
+Payload packets analyzed:        1585
+Payload packets rank-changed:    1092
+Payload rank-change rate:        68.896%
+Payload ordering inversions:     1029
+ACK/control packets analyzed:    1523
+ACK/control rank-changed:        27
+ACK/control inversions:          20
+
+Flows with observed order changes:
+  10.10.1.2:48020 -> 10.10.2.2:5201 | packets=9 rank_changed=6 inversions=5
+  10.10.1.2:48028 -> 10.10.2.2:5201 | packets=1560 rank_changed=1093 inversions=1030
+  10.10.1.2:50790 -> 10.10.2.2:8080 | packets=7 rank_changed=5 inversions=3
+  10.10.1.2:50798 -> 10.10.2.2:8080 | packets=6 rank_changed=2 inversions=1
+  10.10.1.2:50812 -> 10.10.2.2:8080 | packets=7 rank_changed=2 inversions=3
+  10.10.1.2:50828 -> 10.10.2.2:8080 | packets=7 rank_changed=5 inversions=3
+  10.10.1.2:50840 -> 10.10.2.2:8080 | packets=7 rank_changed=4 inversions=4
+  10.10.1.2:50846 -> 10.10.2.2:8080 | packets=7 rank_changed=3 inversions=2
+  10.10.1.2:50850 -> 10.10.2.2:8080 | packets=7 rank_changed=2 inversions=1
+  10.10.1.2:50864 -> 10.10.2.2:8080 | packets=6 rank_changed=2 inversions=1
+
+Interpretation
+------------------------------------------------------------------------
+Exact unmatched observations are not automatically classified as packet loss or duplication.
+Sequence-range reconciliation accounts for some segmentation/coalescing differences between capture points.
+Interior unresolved observations are generally stronger diagnostic evidence than capture-boundary observations.
+Observed timestamp deltas are not assumed to be true one-way network delay unless capture clocks are aligned.
+ACK/control packet order changes are reported separately and do not independently establish payload reordering.
+
+Diagnostic Findings
+========================================================================
+
+1. Payload packet reordering between capture points
+   Category: reordering
+   Evidence strength: moderate
+   Score: 4
+   Summary: Payload-bearing matched TCP packets appear in a different relative order between the two observation points.
+   Supporting evidence:
+     + 1092 payload-bearing packets changed relative order between capture points, producing 1029 ordering inversions. [weight=3]
+     + Payload-bearing ordering changes are sustained across a larger portion of the matched data traffic. [weight=1]
+   Weakening evidence:
+     - Additional ordering changes are present among ACK/control packets and may reflect secondary TCP behavior rather than independent data-path reordering. [weight=0]
+   Alternative explanations:
+     * Capture scheduling or buffering differences.
+     * Host offload behavior affecting observed packet ordering.
+     * Variable queueing or jitter between capture points.
+   Recommended checks:
+     -> Inspect the affected payload-bearing TCP flow.
+     -> Verify whether order changes persist across repeated captures.
+     -> Compare packet sequence ranges around observed inversions.
+     -> Check queueing, jitter, and interface telemetry.
+
+2. Elevated cross-capture timing
+   Category: latency
+   Evidence strength: moderate
+   Score: 3
+   Summary: Cross-capture packet timing shows elevated observed timestamp deltas in at least one sufficiently supported traffic direction.
+   Supporting evidence:
+     + A well-supported traffic direction shows a median cross-capture timestamp delta of 51.327 ms. [weight=2]
+     + The cross-capture timing distribution shows substantial upper-tail variation. [weight=1]
+   Alternative explanations:
+     * Capture clock offset or drift between observation points.
+     * Host scheduling or capture buffering effects.
+     * Queueing or traffic shaping between capture points.
+   Recommended checks:
+     -> Verify that capture clocks are synchronized.
+     -> Inspect directional timing distributions separately.
+     -> Compare the affected direction against a normal baseline.
+     -> Check queueing, shaping, and interface utilization telemetry.
+
+Sample unresolved observations at A
+------------------------------------------------------------------------
+frame=63 time=1792287440.327522 10.10.1.2:50798 -> 10.10.2.2:8080 seq=78 ack=156 len=0
+frame=3236 time=1792287461.256431 10.10.1.2:48028 -> 10.10.2.2:5201 seq=2172038 ack=1 len=1448
+frame=3242 time=1792287461.357145 10.10.1.2:48028 -> 10.10.2.2:5201 seq=2172038 ack=1 len=1448
+frame=3247 time=1792287461.397098 10.10.1.2:48028 -> 10.10.2.2:5201 seq=2179278 ack=1 len=1448
+
+JSON report written to: evaluation/held_out/reports/mix_loss_5pct_jitter_25ms_001.json

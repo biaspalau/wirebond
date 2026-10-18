@@ -1,0 +1,6 @@
+]633;E;echo "WireBond held-out evaluation";b6e27365-6837-4458-a9fa-b393726690f9]633;CWireBond held-out evaluation
+Detector commit: 868c51c
+Detector tag: wirebond-deterministic-v1
+Generated: 2026-10-18T01:54:57+00:00
+
+PCAP count: 18

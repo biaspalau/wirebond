@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "capture_a": "lab/generated/mix_reorder_10pct_loss_5pct/capture_A_mix_reorder_10pct_loss_5pct_1.pcap",
+    "capture_b": "lab/generated/mix_reorder_10pct_loss_5pct/capture_B_mix_reorder_10pct_loss_5pct_1.pcap",
+    "target_ip": null,
+    "exact_matched": 5710,
+    "exact_only_a": 221,
+    "exact_only_b": 0,
+    "eligible_a": 5931,
+    "eligible_b": 5710,
+    "unresolved_a": 7,
+    "unresolved_b": 0,
+    "reconciled_a": 214,
+    "reconciled_b": 0,
+    "interior_unresolved_a": 3,
+    "interior_unresolved_b": 0,
+    "boundary_unresolved_a": 4,
+    "boundary_unresolved_b": 0,
+    "median_delta_ms": 20.084142684936523,
+    "mean_delta_ms": 14.117980546166308,
+    "stddev_delta_ms": 9.201792176219664,
+    "p25_delta_ms": -0.0040531158447265625,
+    "p75_delta_ms": 20.112037658691406,
+    "p95_delta_ms": 20.167827606201172,
+    "iqr_delta_ms": 20.116090774536133,
+    "min_delta_ms": -0.3898143768310547,
+    "max_delta_ms": 21.44908905029297,
+    "reordered_packets": 10,
+    "reordering_inversions": 8,
+    "payload_reordering_matched": 3970,
+    "payload_reordered_packets": 8,
+    "payload_reordering_inversions": 7,
+    "control_reordering_inversions": 1,
+    "directions": [
+      {
+        "src_ip": "10.10.1.2",
+        "dst_ip": "10.10.2.2",
+        "matched": 4013,
+        "only_a": 221,
+        "only_b": 0,
+        "median_delta_ms": 20.099878311157227
+      },
+      {
+        "src_ip": "10.10.2.2",
+        "dst_ip": "10.10.1.2",
+        "matched": 1697,
+        "only_a": 0,
+        "only_b": 0,
+        "median_delta_ms": -0.009059906005859375
+      }
+    ]
+  },
+  "findings": [
+    {
+      "category": "reordering",
+      "title": "Payload packet reordering between capture points",
+      "score": 3,
+      "strength": "moderate",
+      "summary": "Payload-bearing matched TCP packets appear in a different relative order between the two observation points.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "reorder-payload-observed",
+          "evidence_type": "correlation",
+          "summary": "8 payload-bearing packets changed relative order between capture points, producing 7 ordering inversions.",
+          "weight": 3,
+          "packet_references": [],
+          "attributes": {
+            "payload_reordered_packets": 8,
+            "payload_reordering_inversions": 7,
+            "payload_reordering_matched": 3970
+          }
+        }
+      ],
+      "weakening_evidence": [
+        {
+          "evidence_id": "reorder-control-effects",
+          "evidence_type": "artifact_risk",
+          "summary": "Additional ordering changes are present among ACK/control packets and may reflect secondary TCP behavior rather than independent data-path reordering.",
+          "weight": 0,
+          "packet_references": [],
+          "attributes": {
+            "control_reordering_inversions": 1
+          }
+        }
+      ],
+      "alternative_explanations": [
+        "Capture scheduling or buffering differences.",
+        "Host offload behavior affecting observed packet ordering.",
+        "Variable queueing or jitter between capture points."
+      ],
+      "recommended_checks": [
+        "Inspect the affected payload-bearing TCP flow.",
+        "Verify whether order changes persist across repeated captures.",
+        "Compare packet sequence ranges around observed inversions.",
+        "Check queueing, jitter, and interface telemetry."
+      ]
+    },
+    {
+      "category": "latency",
+      "title": "Elevated cross-capture timing",
+      "score": 2,
+      "strength": "weak",
+      "summary": "Cross-capture packet timing shows elevated observed timestamp deltas in at least one sufficiently supported traffic direction.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "latency-directional-elevated",
+          "evidence_type": "observation",
+          "summary": "A well-supported traffic direction shows a median cross-capture timestamp delta of 20.100 ms.",
+          "weight": 2,
+          "packet_references": [],
+          "attributes": {
+            "src_ip": "10.10.1.2",
+            "dst_ip": "10.10.2.2",
+            "matched_packets": 4013,
+            "median_delta_ms": 20.099878311157227
+          }
+        }
+      ],
+      "weakening_evidence": [],
+      "alternative_explanations": [
+        "Capture clock offset or drift between observation points.",
+        "Host scheduling or capture buffering effects.",
+        "Queueing or traffic shaping between capture points."
+      ],
+      "recommended_checks": [
+        "Verify that capture clocks are synchronized.",
+        "Inspect directional timing distributions separately.",
+        "Compare the affected direction against a normal baseline.",
+        "Check queueing, shaping, and interface utilization telemetry."
+      ]
+    },
+    {
+      "category": "packet_disappearance",
+      "title": "Packet disappearance between capture points",
+      "score": 1,
+      "strength": "weak",
+      "summary": "Upstream observations remain unresolved after exact and TCP sequence-range reconciliation.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "loss-interior-a",
+          "evidence_type": "correlation",
+          "summary": "3 upstream observations remain unresolved downstream away from capture boundaries.",
+          "weight": 2,
+          "packet_references": [],
+          "attributes": {
+            "interior_unresolved_a": 3,
+            "unresolved_a": 7,
+            "interior_ratio": 0.42857142857142855
+          }
+        },
+        {
+          "evidence_id": "loss-directional-asymmetry",
+          "evidence_type": "correlation",
+          "summary": "Unresolved observations are strongly asymmetric toward the upstream side.",
+          "weight": 1,
+          "packet_references": [],
+          "attributes": {
+            "unresolved_a": 7,
+            "unresolved_b": 0,
+            "reverse_ratio": 0.0
+          }
+        }
+      ],
+      "weakening_evidence": [
+        {
+          "evidence_id": "loss-boundary-dominant",
+          "evidence_type": "artifact_risk",
+          "summary": "57.1% of unresolved upstream observations occur near capture boundaries.",
+          "weight": -2,
+          "packet_references": [],
+          "attributes": {
+            "boundary_ratio": 0.5714285714285714
+          }
+        }
+      ],
+      "alternative_explanations": [
+        "Capture loss at the downstream observation point.",
+        "Packet transformation not yet modeled by WireBond.",
+        "Retransmission or offload behavior not fully represented by the current reconciliation stage."
+      ],
+      "recommended_checks": [
+        "Inspect retransmissions for the affected TCP sequence ranges.",
+        "Review duplicate ACK and SACK behavior.",
+        "Check capture-interface drop statistics if available.",
+        "Confirm that unresolved observations are distributed throughout the capture rather than concentrated at boundaries."
+      ]
+    }
+  ]
+}

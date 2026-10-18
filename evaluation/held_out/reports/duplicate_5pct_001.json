@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "capture_a": "lab/generated/duplicate_5pct/capture_A_duplicate_5pct_1.pcap",
+    "capture_b": "lab/generated/duplicate_5pct/capture_B_duplicate_5pct_1.pcap",
+    "target_ip": null,
+    "exact_matched": 23116,
+    "exact_only_a": 0,
+    "exact_only_b": 867,
+    "eligible_a": 23116,
+    "eligible_b": 23983,
+    "unresolved_a": 0,
+    "unresolved_b": 2,
+    "reconciled_a": 0,
+    "reconciled_b": 865,
+    "interior_unresolved_a": 0,
+    "interior_unresolved_b": 2,
+    "boundary_unresolved_a": 0,
+    "boundary_unresolved_b": 0,
+    "median_delta_ms": 0.13303756713867188,
+    "mean_delta_ms": 0.10418891906738281,
+    "stddev_delta_ms": 0.11560390509351595,
+    "p25_delta_ms": 0.0021457672119140625,
+    "p75_delta_ms": 0.1709461212158203,
+    "p95_delta_ms": 0.25391578674316406,
+    "iqr_delta_ms": 0.16880035400390625,
+    "min_delta_ms": -0.4429817199707031,
+    "max_delta_ms": 0.5958080291748047,
+    "reordered_packets": 3035,
+    "reordering_inversions": 5737,
+    "payload_reordering_matched": 17409,
+    "payload_reordered_packets": 0,
+    "payload_reordering_inversions": 0,
+    "control_reordering_inversions": 5737,
+    "directions": [
+      {
+        "src_ip": "10.10.1.2",
+        "dst_ip": "10.10.2.2",
+        "matched": 17454,
+        "only_a": 0,
+        "only_b": 867,
+        "median_delta_ms": 0.1499652862548828
+      },
+      {
+        "src_ip": "10.10.2.2",
+        "dst_ip": "10.10.1.2",
+        "matched": 5662,
+        "only_a": 0,
+        "only_b": 0,
+        "median_delta_ms": -0.05507469177246094
+      }
+    ]
+  },
+  "findings": [
+    {
+      "category": "duplication",
+      "title": "Additional downstream packet observations",
+      "score": 5,
+      "strength": "moderate",
+      "summary": "Additional downstream observations remain unresolved after segmentation-aware reconciliation.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "duplicate-interior-b",
+          "evidence_type": "correlation",
+          "summary": "2 downstream observations remain unresolved away from capture boundaries.",
+          "weight": 3,
+          "packet_references": [],
+          "attributes": {}
+        },
+        {
+          "evidence_id": "duplicate-directional-asymmetry",
+          "evidence_type": "correlation",
+          "summary": "Unresolved observations occur only on the downstream side.",
+          "weight": 2,
+          "packet_references": [],
+          "attributes": {}
+        }
+      ],
+      "weakening_evidence": [],
+      "alternative_explanations": [
+        "Capture-boundary mismatch.",
+        "Unmodeled packet transformation."
+      ],
+      "recommended_checks": [
+        "Inspect repeated full packet fingerprints.",
+        "Compare IPv4 ID and TCP sequence ranges.",
+        "Verify whether repeated observations occur throughout the trace or only at capture boundaries."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+
+WireBond Capture Comparison
+========================================================================
+Capture A: lab/generated/duplicate_5pct/capture_A_duplicate_5pct_1.pcap
+Capture B: lab/generated/duplicate_5pct/capture_B_duplicate_5pct_1.pcap
+Scope: global
+Packets at A: 23160
+Packets at B: 24027
+
+Exact Packet Correlation
+------------------------------------------------------------------------
+Eligible TCP packets A:      23116
+Eligible TCP packets B:      23983
+Exact matched packets:       23116
+Exact only at A:                  0
+Exact only at B:                867
+Exact coverage A -> B:      100.00%
+Exact coverage B -> A:       96.38%
+
+Observed Timestamp Delta
+------------------------------------------------------------------------
+Median:             0.133 ms
+Mean:               0.104 ms
+Std dev:            0.116 ms
+P25:                0.002 ms
+P75:                0.171 ms
+P95:                0.254 ms
+IQR:                0.169 ms
+Minimum:           -0.443 ms
+Maximum:            0.596 ms
+
+Directional Correlation
+------------------------------------------------------------------------
+
+10.10.1.2 -> 10.10.2.2
+  Exact matched: 17454
+  Only at A:     0
+  Only at B:     867
+  Median delta:  0.150 ms
+
+10.10.2.2 -> 10.10.1.2
+  Exact matched: 5662
+  Only at A:     0
+  Only at B:     0
+  Median delta:  -0.055 ms
+
+Capture-Boundary Classification
+------------------------------------------------------------------------
+Only-at-A observations
+  Total:       0
+  Near start:  0
+  Near end:    0
+  Interior:    0
+
+Only-at-B observations
+  Total:       867
+  Near start:  0
+  Near end:    17
+  Interior:    850
+
+Exact Fingerprint Multiplicity
+------------------------------------------------------------------------
+Fingerprints with count differences:        867
+Extra exact observations at A:                0
+Extra exact observations at B:              867
+
+TCP Sequence-Range Reconciliation
+------------------------------------------------------------------------
+Reconciled A observations:          0
+Reconciled B observations:        865
+Unresolved A observations:          0
+Unresolved B observations:          2
+
+Final Unresolved Boundary Classification
+------------------------------------------------------------------------
+Unresolved-at-A observations
+  Total:       0
+  Near start:  0
+  Near end:    0
+  Interior:    0
+
+Unresolved-at-B observations
+  Total:       2
+  Near start:  0
+  Near end:    0
+  Interior:    2
+
+Cross-Capture Reordering
+------------------------------------------------------------------------
+Directional TCP flows analyzed: 24
+Matched packets analyzed:       23116
+Packets with rank change:        3035
+Rank-change rate:                13.129%
+Ordering inversions:             5737
+
+Payload packets analyzed:        17409
+Payload packets rank-changed:    0
+Payload rank-change rate:        0.000%
+Payload ordering inversions:     0
+ACK/control packets analyzed:    5697
+ACK/control rank-changed:        3035
+ACK/control inversions:          5737
+
+Flows with observed order changes:
+  10.10.2.2:5201 -> 10.10.1.2:42030 | packets=5594 rank_changed=3033 inversions=5736
+  10.10.2.2:8080 -> 10.10.1.2:40968 | packets=7 rank_changed=2 inversions=1
+
+Interpretation
+------------------------------------------------------------------------
+Exact unmatched observations are not automatically classified as packet loss or duplication.
+Sequence-range reconciliation accounts for some segmentation/coalescing differences between capture points.
+Interior unresolved observations are generally stronger diagnostic evidence than capture-boundary observations.
+Observed timestamp deltas are not assumed to be true one-way network delay unless capture clocks are aligned.
+ACK/control packet order changes are reported separately and do not independently establish payload reordering.
+
+Diagnostic Findings
+========================================================================
+
+1. Additional downstream packet observations
+   Category: duplication
+   Evidence strength: moderate
+   Score: 5
+   Summary: Additional downstream observations remain unresolved after segmentation-aware reconciliation.
+   Supporting evidence:
+     + 2 downstream observations remain unresolved away from capture boundaries. [weight=3]
+     + Unresolved observations occur only on the downstream side. [weight=2]
+   Alternative explanations:
+     * Capture-boundary mismatch.
+     * Unmodeled packet transformation.
+   Recommended checks:
+     -> Inspect repeated full packet fingerprints.
+     -> Compare IPv4 ID and TCP sequence ranges.
+     -> Verify whether repeated observations occur throughout the trace or only at capture boundaries.
+
+Sample unresolved observations at B
+------------------------------------------------------------------------
+frame=58 time=1792287282.526420 10.10.1.2:40910 -> 10.10.2.2:8080 seq=1 ack=1 len=0
+frame=155 time=1792287282.685914 10.10.1.2:40968 -> 10.10.2.2:8080 seq=0 ack=0 len=0
+
+JSON report written to: evaluation/held_out/reports/duplicate_5pct_001.json

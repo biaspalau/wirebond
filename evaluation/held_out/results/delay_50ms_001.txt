@@ -1,0 +1,144 @@
+
+WireBond Capture Comparison
+========================================================================
+Capture A: lab/generated/delay_50ms/capture_A_delay_50ms_1.pcap
+Capture B: lab/generated/delay_50ms/capture_B_delay_50ms_1.pcap
+Scope: global
+Packets at A: 18104
+Packets at B: 18105
+
+Exact Packet Correlation
+------------------------------------------------------------------------
+Eligible TCP packets A:      18060
+Eligible TCP packets B:      18061
+Exact matched packets:       18059
+Exact only at A:                  1
+Exact only at B:                  2
+Exact coverage A -> B:       99.99%
+Exact coverage B -> A:       99.99%
+
+Observed Timestamp Delta
+------------------------------------------------------------------------
+Median:            50.153 ms
+Mean:              48.424 ms
+Std dev:            9.172 ms
+P25:               50.119 ms
+P75:               50.194 ms
+P95:               50.247 ms
+IQR:                0.075 ms
+Minimum:           -0.279 ms
+Maximum:           51.028 ms
+
+Directional Correlation
+------------------------------------------------------------------------
+
+10.10.1.2 -> 10.10.2.2
+  Exact matched: 17434
+  Only at A:     1
+  Only at B:     0
+  Median delta:  50.156 ms
+
+10.10.2.2 -> 10.10.1.2
+  Exact matched: 625
+  Only at A:     0
+  Only at B:     2
+  Median delta:  -0.011 ms
+
+Capture-Boundary Classification
+------------------------------------------------------------------------
+Only-at-A observations
+  Total:       1
+  Near start:  0
+  Near end:    1
+  Interior:    0
+
+Only-at-B observations
+  Total:       2
+  Near start:  0
+  Near end:    2
+  Interior:    0
+
+Exact Fingerprint Multiplicity
+------------------------------------------------------------------------
+Fingerprints with count differences:          3
+Extra exact observations at A:                1
+Extra exact observations at B:                2
+
+TCP Sequence-Range Reconciliation
+------------------------------------------------------------------------
+Reconciled A observations:          0
+Reconciled B observations:          0
+Unresolved A observations:          1
+Unresolved B observations:          2
+
+Final Unresolved Boundary Classification
+------------------------------------------------------------------------
+Unresolved-at-A observations
+  Total:       1
+  Near start:  0
+  Near end:    1
+  Interior:    0
+
+Unresolved-at-B observations
+  Total:       2
+  Near start:  0
+  Near end:    2
+  Interior:    0
+
+Cross-Capture Reordering
+------------------------------------------------------------------------
+Directional TCP flows analyzed: 24
+Matched packets analyzed:       18059
+Packets with rank change:        69
+Rank-change rate:                0.382%
+Ordering inversions:             73
+
+Payload packets analyzed:        17390
+Payload packets rank-changed:    0
+Payload rank-change rate:        0.000%
+Payload ordering inversions:     0
+ACK/control packets analyzed:    659
+ACK/control rank-changed:        69
+ACK/control inversions:          73
+
+Flows with observed order changes:
+  10.10.2.2:5201 -> 10.10.1.2:57518 | packets=568 rank_changed=69 inversions=73
+
+Interpretation
+------------------------------------------------------------------------
+Exact unmatched observations are not automatically classified as packet loss or duplication.
+Sequence-range reconciliation accounts for some segmentation/coalescing differences between capture points.
+Interior unresolved observations are generally stronger diagnostic evidence than capture-boundary observations.
+Observed timestamp deltas are not assumed to be true one-way network delay unless capture clocks are aligned.
+ACK/control packet order changes are reported separately and do not independently establish payload reordering.
+
+Diagnostic Findings
+========================================================================
+
+1. Elevated cross-capture timing
+   Category: latency
+   Evidence strength: weak
+   Score: 2
+   Summary: Cross-capture packet timing shows elevated observed timestamp deltas in at least one sufficiently supported traffic direction.
+   Supporting evidence:
+     + A well-supported traffic direction shows a median cross-capture timestamp delta of 50.156 ms. [weight=2]
+   Alternative explanations:
+     * Capture clock offset or drift between observation points.
+     * Host scheduling or capture buffering effects.
+     * Queueing or traffic shaping between capture points.
+   Recommended checks:
+     -> Verify that capture clocks are synchronized.
+     -> Inspect directional timing distributions separately.
+     -> Compare the affected direction against a normal baseline.
+     -> Check queueing, shaping, and interface utilization telemetry.
+
+Sample unresolved observations at A
+------------------------------------------------------------------------
+frame=18104 time=1792287253.725510 10.10.1.2:57518 -> 10.10.2.2:5201 seq=25007974 ack=1 len=1448
+
+Sample unresolved observations at B
+------------------------------------------------------------------------
+frame=18060 time=1792287253.775581 10.10.2.2:5201 -> 10.10.1.2:57518 seq=1 ack=24944262 len=0
+frame=18095 time=1792287253.775724 10.10.2.2:5201 -> 10.10.1.2:57518 seq=1 ack=24993494 len=0
+
+JSON report written to: evaluation/held_out/reports/delay_50ms_001.json

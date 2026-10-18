@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0",
+  "snapshot": {
+    "capture_a": "lab/generated/loss_10pct/capture_A_loss_10pct_1.pcap",
+    "capture_b": "lab/generated/loss_10pct/capture_B_loss_10pct_1.pcap",
+    "target_ip": null,
+    "exact_matched": 23827,
+    "exact_only_a": 1680,
+    "exact_only_b": 0,
+    "eligible_a": 25507,
+    "eligible_b": 23827,
+    "unresolved_a": 74,
+    "unresolved_b": 0,
+    "reconciled_a": 1606,
+    "reconciled_b": 0,
+    "interior_unresolved_a": 1,
+    "interior_unresolved_b": 0,
+    "boundary_unresolved_a": 73,
+    "boundary_unresolved_b": 0,
+    "median_delta_ms": 0.00286102294921875,
+    "mean_delta_ms": 0.005970220557390661,
+    "stddev_delta_ms": 0.020688931153984163,
+    "p25_delta_ms": -0.00095367431640625,
+    "p75_delta_ms": 0.007152557373046875,
+    "p95_delta_ms": 0.041961669921875,
+    "iqr_delta_ms": 0.008106231689453125,
+    "min_delta_ms": -0.1919269561767578,
+    "max_delta_ms": 0.5030632019042969,
+    "reordered_packets": 13,
+    "reordering_inversions": 9,
+    "payload_reordering_matched": 15059,
+    "payload_reordered_packets": 0,
+    "payload_reordering_inversions": 0,
+    "control_reordering_inversions": 9,
+    "directions": [
+      {
+        "src_ip": "10.10.1.2",
+        "dst_ip": "10.10.2.2",
+        "matched": 15102,
+        "only_a": 1653,
+        "only_b": 0,
+        "median_delta_ms": 0.0059604644775390625
+      },
+      {
+        "src_ip": "10.10.2.2",
+        "dst_ip": "10.10.1.2",
+        "matched": 8725,
+        "only_a": 27,
+        "only_b": 0,
+        "median_delta_ms": -0.0019073486328125
+      }
+    ]
+  },
+  "findings": [
+    {
+      "category": "packet_disappearance",
+      "title": "Packet disappearance between capture points",
+      "score": 1,
+      "strength": "weak",
+      "summary": "Upstream observations remain unresolved after exact and TCP sequence-range reconciliation.",
+      "supporting_evidence": [
+        {
+          "evidence_id": "loss-interior-a",
+          "evidence_type": "correlation",
+          "summary": "1 upstream observations remain unresolved downstream away from capture boundaries.",
+          "weight": 2,
+          "packet_references": [],
+          "attributes": {
+            "interior_unresolved_a": 1,
+            "unresolved_a": 74,
+            "interior_ratio": 0.013513513513513514
+          }
+        },
+        {
+          "evidence_id": "loss-directional-asymmetry",
+          "evidence_type": "correlation",
+          "summary": "Unresolved observations are strongly asymmetric toward the upstream side.",
+          "weight": 1,
+          "packet_references": [],
+          "attributes": {
+            "unresolved_a": 74,
+            "unresolved_b": 0,
+            "reverse_ratio": 0.0
+          }
+        }
+      ],
+      "weakening_evidence": [
+        {
+          "evidence_id": "loss-boundary-dominant",
+          "evidence_type": "artifact_risk",
+          "summary": "98.6% of unresolved upstream observations occur near capture boundaries.",
+          "weight": -2,
+          "packet_references": [],
+          "attributes": {
+            "boundary_ratio": 0.9864864864864865
+          }
+        }
+      ],
+      "alternative_explanations": [
+        "Capture loss at the downstream observation point.",
+        "Packet transformation not yet modeled by WireBond.",
+        "Retransmission or offload behavior not fully represented by the current reconciliation stage."
+      ],
+      "recommended_checks": [
+        "Inspect retransmissions for the affected TCP sequence ranges.",
+        "Review duplicate ACK and SACK behavior.",
+        "Check capture-interface drop statistics if available.",
+        "Confirm that unresolved observations are distributed throughout the capture rather than concentrated at boundaries."
+      ]
+    }
+  ]
+}
