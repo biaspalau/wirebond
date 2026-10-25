@@ -1,0 +1,10 @@
+Reported incident context (not independently verified):
+
+Users report unstable client-to-server performance.
+
+Response time varies during the affected period, and some transfers appear
+to stall or require additional attempts.
+
+Traffic in the reverse direction appears substantially less affected.
+
+The exact cause has not been confirmed.

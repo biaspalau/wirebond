@@ -1,0 +1,4 @@
+case_id,category,configured_fault,primary_expected_finding,secondary_expected_finding,allowed_secondary_findings
+case_017,healthy,none,insufficient_evidence,,
+case_042,latency,delay_100ms,latency,,
+case_083,mixed,loss_5pct_delay_50ms_jitter_25ms,packet_disappearance,latency,reordering

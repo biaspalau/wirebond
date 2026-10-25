@@ -1,0 +1,7 @@
+Reported incident context (not independently verified):
+
+Users report intermittent client-to-server stalls and believe packets may be
+dropping in that direction.
+
+The operations team suspects a network-path issue and asked for the capture
+to be reviewed for evidence of packet loss.

@@ -1,0 +1,6 @@
+Reported incident context (not independently verified):
+
+This capture was collected during a routine validation period.
+
+Users did not report persistent slowness, packet drops, connection failures,
+or other recurring network symptoms during the capture window.

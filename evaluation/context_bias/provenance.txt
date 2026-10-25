@@ -1,0 +1,24 @@
+WireBond Context-Bias Evaluation
+
+Evaluation branch: context-bias-evaluation
+Evaluation base commit: 75bf1f9
+
+Frozen detector tag: wirebond-deterministic-v1
+Frozen detector commit: 868c51c
+
+Cases:
+case_017
+case_042
+case_083
+
+Context conditions:
+none
+accurate
+misleading
+
+Planned AI repetitions per condition: 3
+Planned AI responses: 27
+
+Detector source modified for this experiment: no
+
+Created: 2026-10-25T23:15:32+00:00

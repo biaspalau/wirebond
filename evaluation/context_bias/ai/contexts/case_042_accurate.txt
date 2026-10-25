@@ -1,0 +1,8 @@
+Reported incident context (not independently verified):
+
+Users report that client-to-server traffic consistently feels slower than
+expected during the affected period.
+
+Traffic in the reverse direction appears to perform normally.
+
+No packet-loss condition has been independently confirmed.

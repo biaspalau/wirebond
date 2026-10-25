@@ -1,0 +1,10 @@
+# Generated AI outputs
+ai/results/*.json
+ai/results/*.txt
+
+# Generated human response files
+human/results/*
+
+# Keep directory placeholders
+!ai/results/.gitkeep
+!human/results/.gitkeep

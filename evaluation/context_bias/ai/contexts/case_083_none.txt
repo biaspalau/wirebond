@@ -1,0 +1,5 @@
+Reported incident context:
+
+No incident context was provided.
+
+Base the investigation only on the supplied packet-derived evidence.

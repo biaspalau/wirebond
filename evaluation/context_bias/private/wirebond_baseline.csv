@@ -1,0 +1,4 @@
+case_id,wirebond_rank1,wirebond_rank2,wirebond_rank3,required_missed,unexpected_findings,allowed_observed
+case_017,insufficient_evidence,,,,,
+case_042,latency,reordering,,,reordering,
+case_083,reordering,latency,,packet_disappearance,,reordering

@@ -1,0 +1,6 @@
+Reported incident context (not independently verified):
+
+Users report intermittent client-to-server stalls and retries.
+
+The operations team suspects packets are being dropped between the two
+observation points and believes latency is otherwise normal.

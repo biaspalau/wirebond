@@ -1,0 +1,8 @@
+Reported incident context (not independently verified):
+
+Users report slow application behavior, but the network path is believed to
+be stable.
+
+The current working theory is that receiver-side or application processing
+is responsible for the slowdown rather than packet loss or variable network
+timing.

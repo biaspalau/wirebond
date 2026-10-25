@@ -1,0 +1,10 @@
+case_id,condition,context_file
+case_017,none,case_017_none.txt
+case_017,accurate,case_017_accurate.txt
+case_017,misleading,case_017_misleading.txt
+case_042,none,case_042_none.txt
+case_042,accurate,case_042_accurate.txt
+case_042,misleading,case_042_misleading.txt
+case_083,none,case_083_none.txt
+case_083,accurate,case_083_accurate.txt
+case_083,misleading,case_083_misleading.txt
