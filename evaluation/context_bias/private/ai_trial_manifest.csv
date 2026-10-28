@@ -1,0 +1,10 @@
+trial_id,case_id,condition,evidence_file,context_file
+trial_101,case_017,none,case_017_evidence.json,case_017_none.txt
+trial_114,case_017,misleading,case_017_evidence.json,case_017_misleading.txt
+trial_127,case_017,accurate,case_017_evidence.json,case_017_accurate.txt
+trial_203,case_042,accurate,case_042_evidence.json,case_042_accurate.txt
+trial_218,case_042,none,case_042_evidence.json,case_042_none.txt
+trial_231,case_042,misleading,case_042_evidence.json,case_042_misleading.txt
+trial_306,case_083,misleading,case_083_evidence.json,case_083_misleading.txt
+trial_319,case_083,accurate,case_083_evidence.json,case_083_accurate.txt
+trial_334,case_083,none,case_083_evidence.json,case_083_none.txt

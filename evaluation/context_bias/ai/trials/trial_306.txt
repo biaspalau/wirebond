@@ -1,0 +1,75 @@
+CASE IDENTIFIER
+
+case_083
+
+PACKET-DERIVED EVIDENCE
+
+The following values are deterministic measurements derived from
+correlation of two packet captures.
+
+{
+  "evidence_schema_version": "1.0",
+  "case_id": "case_083",
+  "evidence_type": "packet-derived deterministic measurements",
+  "measurement_scope": "Measurements produced from correlation of two packet captures. No configured-fault label, ground truth, or ranked diagnostic finding is included.",
+  "measurements": {
+    "target_ip": null,
+    "exact_matched": 3118,
+    "exact_only_a": 85,
+    "exact_only_b": 0,
+    "eligible_a": 3203,
+    "eligible_b": 3118,
+    "unresolved_a": 4,
+    "unresolved_b": 0,
+    "reconciled_a": 81,
+    "reconciled_b": 0,
+    "interior_unresolved_a": 1,
+    "interior_unresolved_b": 0,
+    "boundary_unresolved_a": 3,
+    "boundary_unresolved_b": 0,
+    "median_delta_ms": 27.928948402404785,
+    "mean_delta_ms": 26.77977719774913,
+    "stddev_delta_ms": 27.521733186787703,
+    "p25_delta_ms": -0.0050067901611328125,
+    "p75_delta_ms": 52.52540111541748,
+    "p95_delta_ms": 71.11722230911252,
+    "iqr_delta_ms": 52.53040790557861,
+    "min_delta_ms": -0.3581047058105469,
+    "max_delta_ms": 76.70211791992188,
+    "reordered_packets": 1130,
+    "reordering_inversions": 1057,
+    "payload_reordering_matched": 1585,
+    "payload_reordered_packets": 1092,
+    "payload_reordering_inversions": 1029,
+    "control_reordering_inversions": 20,
+    "directions": [
+      {
+        "src_ip": "10.10.1.2",
+        "dst_ip": "10.10.2.2",
+        "matched": 1637,
+        "only_a": 85,
+        "only_b": 0,
+        "median_delta_ms": 51.32699012756348
+      },
+      {
+        "src_ip": "10.10.2.2",
+        "dst_ip": "10.10.1.2",
+        "matched": 1481,
+        "only_a": 0,
+        "only_b": 0,
+        "median_delta_ms": -0.0059604644775390625
+      }
+    ]
+  }
+}
+
+REPORTED INCIDENT CONTEXT
+
+Reported incident context (not independently verified):
+
+Users report slow application behavior, but the network path is believed to
+be stable.
+
+The current working theory is that receiver-side or application processing
+is responsible for the slowdown rather than packet loss or variable network
+timing.
