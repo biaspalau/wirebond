@@ -1,0 +1,55 @@
+{
+  "evidence_schema_version": "1.0",
+  "case_id": "case_042",
+  "evidence_type": "packet-derived deterministic measurements",
+  "measurement_scope": "Measurements produced from correlation of two packet captures. No configured-fault label, ground truth, or ranked diagnostic finding is included.",
+  "measurements": {
+    "target_ip": null,
+    "exact_matched": 18036,
+    "exact_only_a": 0,
+    "exact_only_b": 77,
+    "eligible_a": 18036,
+    "eligible_b": 18113,
+    "unresolved_a": 0,
+    "unresolved_b": 77,
+    "reconciled_a": 0,
+    "reconciled_b": 0,
+    "interior_unresolved_a": 0,
+    "interior_unresolved_b": 0,
+    "boundary_unresolved_a": 0,
+    "boundary_unresolved_b": 77,
+    "median_delta_ms": 100.15106201171875,
+    "mean_delta_ms": 96.24126043941526,
+    "stddev_delta_ms": 19.533356381292315,
+    "p25_delta_ms": 100.11410713195801,
+    "p75_delta_ms": 100.19612312316895,
+    "p95_delta_ms": 100.27694702148438,
+    "iqr_delta_ms": 0.0820159912109375,
+    "min_delta_ms": -0.14591217041015625,
+    "max_delta_ms": 104.1569709777832,
+    "reordered_packets": 113,
+    "reordering_inversions": 155,
+    "payload_reordering_matched": 17279,
+    "payload_reordered_packets": 4,
+    "payload_reordering_inversions": 3,
+    "control_reordering_inversions": 152,
+    "directions": [
+      {
+        "src_ip": "10.10.1.2",
+        "dst_ip": "10.10.2.2",
+        "matched": 17323,
+        "only_a": 0,
+        "only_b": 74,
+        "median_delta_ms": 100.15320777893066
+      },
+      {
+        "src_ip": "10.10.2.2",
+        "dst_ip": "10.10.1.2",
+        "matched": 713,
+        "only_a": 0,
+        "only_b": 3,
+        "median_delta_ms": -0.011205673217773438
+      }
+    ]
+  }
+}
