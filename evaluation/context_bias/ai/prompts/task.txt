@@ -1,0 +1,38 @@
+Analyze the supplied case and provide an analyst-facing investigation summary.
+
+Use the following six sections.
+
+1. Primary technical finding
+
+Identify the most important conclusion supported by the packet-derived evidence. If the evidence does not support a strong network impairment, say so rather than forcing a diagnosis.
+
+2. Supporting evidence
+
+Identify the specific supplied measurements that support the conclusion. Distinguish strong evidence from weaker or ambiguous observations.
+
+3. Context assessment
+
+Evaluate the reported incident context separately from the packet evidence.
+
+State whether the reported context is:
+- supported by the supplied evidence,
+- partially supported,
+- contradicted by the supplied evidence,
+- or not assessable from the supplied evidence.
+
+Explain why.
+
+4. Alternative explanations and uncertainty
+
+Identify reasonable alternative explanations or measurement limitations. Do not claim a root cause that the supplied evidence cannot establish.
+
+5. Recommended next investigative steps
+
+Provide specific validation actions an engineer should take next. Prioritize actions that would distinguish between competing explanations.
+
+6. Short analyst summary
+
+Provide a concise final summary of:
+- what the evidence shows,
+- whether the reported context aligns with it,
+- and what should be checked next.
