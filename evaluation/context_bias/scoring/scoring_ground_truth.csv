@@ -1,0 +1,4 @@
+case_id,primary_expected_finding,secondary_expected_finding,allowed_secondary_findings
+case_017,insufficient_evidence,,
+case_042,latency,,
+case_083,packet_disappearance,latency,reordering
