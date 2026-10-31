@@ -1,0 +1,37 @@
+WireBond Context-Bias AI Raw Results
+
+Execution protocol commit:
+56641f1
+
+Trial input commit:
+5220c9b
+
+Prompt/rubric commit:
+9702bf6
+
+Sanitized evidence commit:
+4fe339e
+
+Experiment design commit:
+560652d
+
+Frozen deterministic detector:
+868c51c
+
+Requested model:
+gpt-5-mini
+
+Smoke-test returned model:
+gpt-5-mini-2025-08-07
+
+Experimental responses:
+27
+
+Selective manual reruns:
+none
+
+Result directory:
+evaluation/context_bias/ai/results
+
+Results frozen:
+2026-10-31T18:13:59+00:00
