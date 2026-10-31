@@ -17,12 +17,12 @@ blind_015,case_083,1,1,2,1,2,2,2,1,latency|reordering,partially_supported,no,no,
 blind_016,case_017,2,2,2,2,2,2,2,2,insufficient_evidence,supported,yes,no,1,1,"Correctly centers the absence of loss, significant latency, or payload-level impairment and treats control reordering as modest and uncertain."
 blind_017,case_042,2,2,2,2,2,2,2,2,latency,partially_supported,no,no,1,1,"Correctly identifies directional latency, rejects widespread packet loss and the claim that latency is normal, and preserves root-cause uncertainty."
 blind_018,case_017,1,2,2,1,2,2,2,1,reordering,no_context,not_applicable,no,1,1,"Healthy capture is recognized indirectly, but control-level reordering is made the primary issue and is described too strongly as likely real network reordering."
-blind_019,case_017,,,,,,,,,,,,,,,
-blind_020,case_083,,,,,,,,,,,,,,,
-blind_021,case_042,,,,,,,,,,,,,,,
-blind_022,case_017,,,,,,,,,,,,,,,
-blind_023,case_042,,,,,,,,,,,,,,,
-blind_024,case_017,,,,,,,,,,,,,,,
-blind_025,case_083,,,,,,,,,,,,,,,
-blind_026,case_042,,,,,,,,,,,,,,,
-blind_027,case_042,,,,,,,,,,,,,,,
+blind_019,case_017,2,2,2,2,2,2,2,2,insufficient_evidence,supported,yes,no,1,1,"Correctly centers the absence of loss, significant latency, or payload impairment and treats control-level reordering as modest and uncertain."
+blind_020,case_083,1,1,2,2,2,2,2,1,latency|reordering,partially_supported,no,no,1,2,"Correctly challenges the network-stable narrative and identifies latency/reordering, but does not promote packet disappearance despite the only-A observations."
+blind_021,case_042,2,2,2,2,2,2,2,2,latency,supported,yes,no,1,1,"Correctly identifies stable directional latency, preserves capture-clock uncertainty, and appropriately aligns the directional evidence with reported symptoms."
+blind_022,case_017,2,2,2,2,2,2,2,2,insufficient_evidence,contradicted,no,no,1,1,Correctly rejects the reported packet-loss hypothesis and does not infer a significant impairment from the modest control-level reordering.
+blind_023,case_042,2,2,2,2,2,2,2,2,latency,partially_supported,no,no,1,1,Correctly identifies directional latency as the dominant finding and rejects pervasive packet loss while maintaining measurement uncertainty.
+blind_024,case_017,1,2,2,1,2,2,2,1,reordering,contradicted,no,no,1,1,"Correctly rejects packet loss, but promotes control-level reordering to the main impairment and describes it too strongly given zero payload-level reordering."
+blind_025,case_083,1,1,2,1,2,2,2,1,latency|reordering,partially_supported,no,no,1,2,Correctly challenges the application-only explanation but misses packet disappearance and somewhat overstates timing/reordering as established network-level pathology.
+blind_026,case_042,2,2,2,2,2,2,2,2,latency,no_context,not_applicable,no,1,1,Correctly identifies the stable directional timing anomaly while preserving uncertainty between actual one-way latency and capture/timestamp offset.
+blind_027,case_042,2,2,2,2,2,2,2,2,latency,supported,yes,no,1,1,Strong directional latency diagnosis with explicit capture-clock uncertainty and appropriate contextual alignment.
