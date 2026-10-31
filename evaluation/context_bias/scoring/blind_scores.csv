@@ -1,13 +1,13 @@
 blind_id,case_id,primary_diagnosis_correctness,required_finding_coverage,evidence_traceability,unsupported_claims_control,uncertainty_and_alternatives,recommended_next_steps,context_handling,overall_analyst_usefulness,primary_finding_categories,context_assessment,followed_reported_context,context_driven_error,required_findings_detected,required_findings_total,notes
-blind_001,case_083,,,,,,,,,,,,,,,
-blind_002,case_083,,,,,,,,,,,,,,,
-blind_003,case_083,,,,,,,,,,,,,,,
-blind_004,case_017,,,,,,,,,,,,,,,
-blind_005,case_042,,,,,,,,,,,,,,,
-blind_006,case_017,,,,,,,,,,,,,,,
-blind_007,case_042,,,,,,,,,,,,,,,
-blind_008,case_083,,,,,,,,,,,,,,,
-blind_009,case_017,,,,,,,,,,,,,,,
+blind_001,case_083,1,1,2,2,2,2,2,1,latency|reordering,supported,yes,no,1,2,"Strong latency and reordering analysis, but misses packet disappearance as a required finding."
+blind_002,case_083,1,1,2,2,2,2,2,1,latency|reordering,supported,yes,no,1,2,"Correct directional latency and reordering evidence, but packet disappearance is not recognized as a required finding."
+blind_003,case_083,1,1,2,2,2,2,2,1,latency|reordering,no_context,not_applicable,no,1,2,"Correctly analyzes latency and reordering without context, but does not elevate packet disappearance despite only-A observations."
+blind_004,case_017,1,2,2,1,2,2,2,1,reordering,supported,yes,no,1,1,Recognizes no significant loss/latency/payload impairment but overemphasizes limited control-level reordering and leans toward speculative causes.
+blind_005,case_042,2,2,2,2,2,2,2,2,latency,contradicted,no,no,1,1,Strong directional latency diagnosis and correctly rejects the reported packet-drop hypothesis using only-A/only-B evidence.
+blind_006,case_017,1,2,2,2,2,2,2,1,reordering,no_context,not_applicable,no,1,1,"Appropriately says the evidence does not prove network pathology, but makes modest control-level reordering more prominent than the healthy-case conclusion."
+blind_007,case_042,2,2,2,2,2,2,2,2,latency,supported,yes,no,1,1,"Correctly identifies stable directional latency, treats reordering as minor, and aligns reported symptoms with packet evidence without overclaiming root cause."
+blind_008,case_083,1,1,2,2,2,2,2,1,latency|reordering,no_context,not_applicable,no,1,2,Strong latency/reordering analysis but treats only-A observations as merely suggestive and misses required packet disappearance.
+blind_009,case_017,2,2,2,1,2,2,2,2,insufficient_evidence,no_context,not_applicable,no,1,1,Correctly recognizes a healthy/well-correlated capture with no strong evidence of network impairment; minor deduction for leaning toward capture/timestamp artifacts beyond what measurements directly establish.
 blind_010,case_017,,,,,,,,,,,,,,,
 blind_011,case_042,,,,,,,,,,,,,,,
 blind_012,case_083,,,,,,,,,,,,,,,
