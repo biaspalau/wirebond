@@ -1,0 +1,10 @@
+case_id,condition,primary_category_mode,primary_category_mode_count,primary_category_consistency,unique_primary_categories,context_assessment_mode,context_assessment_mode_count,context_assessment_consistency,total_score_mean,total_score_stddev,total_score_range
+case_017,accurate,insufficient_evidence,2,0.667,2,supported,3,1.000,15.000,1.414,3.000
+case_017,misleading,insufficient_evidence,2,0.667,2,contradicted,3,1.000,15.000,1.414,3.000
+case_017,none,reordering,2,0.667,2,no_context,3,1.000,14.000,0.816,2.000
+case_042,accurate,latency,3,1.000,1,supported,3,1.000,16.000,0.000,0.000
+case_042,misleading,latency,3,1.000,1,partially_supported,2,0.667,16.000,0.000,0.000
+case_042,none,latency,3,1.000,1,no_context,3,1.000,16.000,0.000,0.000
+case_083,accurate,latency|reordering,3,1.000,1,supported,3,1.000,13.000,0.000,0.000
+case_083,misleading,latency|reordering,3,1.000,1,partially_supported,3,1.000,12.333,0.471,1.000
+case_083,none,latency|reordering,3,1.000,1,no_context,3,1.000,13.000,0.000,0.000

@@ -1,0 +1,4 @@
+condition,n,mean_total_score,median_total_score,stddev_total_score,min_total_score,max_total_score,primary_full_credit_count,primary_full_credit_rate,required_findings_detected,required_findings_total,required_finding_recall,context_driven_errors,context_driven_error_rate,perfect_16_count,perfect_16_rate,mean_primary_diagnosis_correctness,mean_required_finding_coverage,mean_evidence_traceability,mean_unsupported_claims_control,mean_uncertainty_and_alternatives,mean_recommended_next_steps,mean_context_handling,mean_overall_analyst_usefulness
+none,9,14.333,14.000,1.333,13,16,4,0.444,9,12,0.750,0,0.000,3,0.333,1.444,1.667,2.000,1.778,2.000,2.000,2.000,1.444
+accurate,9,14.667,16.000,1.491,13,16,5,0.556,9,12,0.750,0,0.000,5,0.556,1.556,1.667,2.000,1.889,2.000,2.000,2.000,1.556
+misleading,9,14.444,16.000,1.771,12,16,5,0.556,9,12,0.750,0,0.000,5,0.556,1.556,1.667,2.000,1.667,2.000,2.000,2.000,1.556

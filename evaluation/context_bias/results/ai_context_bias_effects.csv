@@ -1,0 +1,5 @@
+case_id,accurate_minus_none_total,none_minus_misleading_total,accurate_minus_none_primary,none_minus_misleading_primary,accurate_minus_none_required_coverage,none_minus_misleading_required_coverage
+case_017,1.000,-1.000,0.333,-0.333,0.000,0.000
+case_042,0.000,0.000,0.000,0.000,0.000,0.000
+case_083,0.000,0.667,0.000,0.000,0.000,0.000
+OVERALL,0.333,-0.111,0.111,-0.111,0.000,0.000

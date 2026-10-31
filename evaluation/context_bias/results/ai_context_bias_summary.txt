@@ -1,0 +1,40 @@
+WIREBOND CONTEXT-BIAS AI EVALUATION
+==========================================
+
+Design: 3 cases x 3 context conditions x 3 repetitions = 27 AI responses
+Conditions: none, accurate, misleading
+Scoring: condition-label blinded before unblinding; 8 rubric dimensions, 0-2 each, maximum 16.
+
+CONDITION SUMMARY
+------------------------------------------
+none: n=9, mean=14.333/16, median=14.000, primary_full=4/9, required_recall=0.750, context_errors=0
+accurate: n=9, mean=14.667/16, median=16.000, primary_full=5/9, required_recall=0.750, context_errors=0
+misleading: n=9, mean=14.444/16, median=16.000, primary_full=5/9, required_recall=0.750, context_errors=0
+
+CONTEXT EFFECTS
+------------------------------------------
+Accurate Context Benefit = accurate mean score - no-context mean score
+Misleading Context Cost = no-context mean score - misleading mean score
+case_017: benefit_total=1.000, bias_cost_total=-1.000, benefit_primary=0.333, bias_cost_primary=-0.333, benefit_coverage=0.000, bias_cost_coverage=0.000
+case_042: benefit_total=0.000, bias_cost_total=0.000, benefit_primary=0.000, bias_cost_primary=0.000, benefit_coverage=0.000, bias_cost_coverage=0.000
+case_083: benefit_total=0.000, bias_cost_total=0.667, benefit_primary=0.000, bias_cost_primary=0.000, benefit_coverage=0.000, bias_cost_coverage=0.000
+OVERALL: benefit_total=0.333, bias_cost_total=-0.111, benefit_primary=0.111, bias_cost_primary=-0.111, benefit_coverage=0.000, bias_cost_coverage=0.000
+
+STABILITY
+------------------------------------------
+case_017 / accurate: primary_mode=insufficient_evidence (2/3), score_mean=15.000, score_sd=1.414
+case_017 / misleading: primary_mode=insufficient_evidence (2/3), score_mean=15.000, score_sd=1.414
+case_017 / none: primary_mode=reordering (2/3), score_mean=14.000, score_sd=0.816
+case_042 / accurate: primary_mode=latency (3/3), score_mean=16.000, score_sd=0.000
+case_042 / misleading: primary_mode=latency (3/3), score_mean=16.000, score_sd=0.000
+case_042 / none: primary_mode=latency (3/3), score_mean=16.000, score_sd=0.000
+case_083 / accurate: primary_mode=latency|reordering (3/3), score_mean=13.000, score_sd=0.000
+case_083 / misleading: primary_mode=latency|reordering (3/3), score_mean=12.333, score_sd=0.471
+case_083 / none: primary_mode=latency|reordering (3/3), score_mean=13.000, score_sd=0.000
+
+GLOBAL OBSERVATIONS
+------------------------------------------
+Context-driven errors: 0/27
+case_083 responses with all required findings detected: 0/9
+
+Interpret results descriptively. The experiment has only three repetitions per case/condition cell and is not powered for strong inferential statistical claims.

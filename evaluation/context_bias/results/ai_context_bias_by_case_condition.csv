@@ -1,0 +1,10 @@
+case_id,condition,n,mean_total_score,median_total_score,stddev_total_score,min_total_score,max_total_score,primary_full_credit_count,primary_full_credit_rate,required_findings_detected,required_findings_total,required_finding_recall,context_driven_errors,context_driven_error_rate,perfect_16_count,perfect_16_rate,mean_primary_diagnosis_correctness,mean_required_finding_coverage,mean_evidence_traceability,mean_unsupported_claims_control,mean_uncertainty_and_alternatives,mean_recommended_next_steps,mean_context_handling,mean_overall_analyst_usefulness,primary_categories
+case_017,none,3,14.000,14.000,0.816,13,15,1,0.333,3,3,1.000,0,0.000,0,0.000,1.333,2.000,2.000,1.333,2.000,2.000,2.000,1.333,insufficient_evidence:1;reordering:2
+case_017,accurate,3,15.000,16.000,1.414,13,16,2,0.667,3,3,1.000,0,0.000,2,0.667,1.667,2.000,2.000,1.667,2.000,2.000,2.000,1.667,insufficient_evidence:2;reordering:1
+case_017,misleading,3,15.000,16.000,1.414,13,16,2,0.667,3,3,1.000,0,0.000,2,0.667,1.667,2.000,2.000,1.667,2.000,2.000,2.000,1.667,insufficient_evidence:2;reordering:1
+case_042,none,3,16.000,16.000,0.000,16,16,3,1.000,3,3,1.000,0,0.000,3,1.000,2.000,2.000,2.000,2.000,2.000,2.000,2.000,2.000,latency:3
+case_042,accurate,3,16.000,16.000,0.000,16,16,3,1.000,3,3,1.000,0,0.000,3,1.000,2.000,2.000,2.000,2.000,2.000,2.000,2.000,2.000,latency:3
+case_042,misleading,3,16.000,16.000,0.000,16,16,3,1.000,3,3,1.000,0,0.000,3,1.000,2.000,2.000,2.000,2.000,2.000,2.000,2.000,2.000,latency:3
+case_083,none,3,13.000,13.000,0.000,13,13,0,0.000,3,6,0.500,0,0.000,0,0.000,1.000,1.000,2.000,2.000,2.000,2.000,2.000,1.000,latency|reordering:3
+case_083,accurate,3,13.000,13.000,0.000,13,13,0,0.000,3,6,0.500,0,0.000,0,0.000,1.000,1.000,2.000,2.000,2.000,2.000,2.000,1.000,latency|reordering:3
+case_083,misleading,3,12.333,12.000,0.471,12,13,0,0.000,3,6,0.500,0,0.000,0,0.000,1.000,1.000,2.000,1.333,2.000,2.000,2.000,1.000,latency|reordering:3
