@@ -1,0 +1,14 @@
+{
+  "model": "gpt-5-mini",
+  "api": "responses",
+  "repetitions_per_trial": 3,
+  "total_unique_trials": 9,
+  "total_planned_responses": 27,
+  "sdk_max_retries": 2,
+  "request_timeout_seconds": 180,
+  "temperature": "provider_default",
+  "tools_enabled": false,
+  "web_search_enabled": false,
+  "conversation_memory": false,
+  "selective_manual_reruns": false
+}
