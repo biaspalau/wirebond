@@ -1,0 +1,10 @@
+metric,value_percent
+Micro precision,84.6
+Micro recall,91.7
+Micro F1,88.0
+Macro precision,90.7
+Macro recall,94.4
+Macro F1,90.4
+Top-1 primary ranking,66.7
+Top-2 primary ranking,77.8
+Acceptable scenario set,66.7

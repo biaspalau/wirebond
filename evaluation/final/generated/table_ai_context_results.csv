@@ -1,0 +1,4 @@
+condition,n,mean_score_16,mean_score_percent,required_finding_recall,required_recall_percent,primary_full_credit_rate,context_driven_errors
+none,9,14.333,89.6,0.750,75.0,0.444,0
+accurate,9,14.667,91.7,0.750,75.0,0.556,0
+misleading,9,14.444,90.3,0.750,75.0,0.556,0

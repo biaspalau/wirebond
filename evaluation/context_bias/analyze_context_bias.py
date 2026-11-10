@@ -5,7 +5,6 @@ import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / "evaluation/context_bias"
 
@@ -427,60 +426,70 @@ def build_effects(
             ]
 
         def group_mean(
+            groups: dict[str, list[dict[str, object]]],
             condition: str,
             field: str,
         ) -> float:
             return mean(
                 [
                     float(row[field])
-                    for row
-                    in condition_groups[
+                    for row in groups[
                         condition
                     ]
                 ]
             )
 
+
         none_total = group_mean(
+            condition_groups,
             "none",
             "total_score",
         )
 
         accurate_total = group_mean(
+            condition_groups,
             "accurate",
             "total_score",
         )
 
         misleading_total = group_mean(
+            condition_groups,
             "misleading",
             "total_score",
         )
 
         none_primary = group_mean(
+            condition_groups,
             "none",
             "primary_diagnosis_correctness",
         )
 
         accurate_primary = group_mean(
+            condition_groups,
             "accurate",
             "primary_diagnosis_correctness",
         )
 
         misleading_primary = group_mean(
+            condition_groups,
             "misleading",
             "primary_diagnosis_correctness",
         )
 
         none_coverage = group_mean(
+            condition_groups,
             "none",
             "required_finding_coverage",
         )
 
         accurate_coverage = group_mean(
+            condition_groups,
             "accurate",
             "required_finding_coverage",
         )
 
         misleading_coverage = group_mean(
+            condition_groups,
             "misleading",
             "required_finding_coverage",
         )

@@ -7,7 +7,6 @@ import re
 from pathlib import Path
 from typing import Any
 
-
 ROOT = Path(__file__).resolve().parents[2]
 
 MAPPING_FILE = ROOT / "evaluation/context_bias/private/case_mapping.csv"

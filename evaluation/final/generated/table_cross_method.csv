@@ -1,0 +1,4 @@
+case_id,ground_truth_required,wirebond_findings,wirebond_required_detected,ai_primary_pattern,ai_required_detected,main_observation
+case_017,insufficient_evidence,insufficient_evidence,1/1,insufficient_evidence_or_control_reordering,1/1,Healthy evidence was generally recognized; AI occasionally over-emphasized control-level reordering.
+case_042,latency,latency|reordering,1/1,latency,1/1,Strong directional latency evidence produced stable diagnosis across all AI context conditions.
+case_083,packet_disappearance|latency,reordering|latency,1/2,latency|reordering,1/2,Both deterministic and AI analysis under-prioritized packet disappearance while emphasizing stronger latency/reordering signals.

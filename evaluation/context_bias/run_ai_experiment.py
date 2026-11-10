@@ -7,12 +7,11 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from openai import OpenAI
-
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -46,7 +45,7 @@ PROMPT_HASH_FILE = (
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def sha256_bytes(data: bytes) -> str:
