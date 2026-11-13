@@ -30,3 +30,11 @@ wirebond-report.html
 # OS
 .DS_Store
 Thumbs.db
+
+# Windows downloaded-file metadata
+*:Zone.Identifier
+
+# Environment / API credentials
+.env
+.env.*
+!.env.example
