@@ -22,9 +22,13 @@ pipeline for:
 
 WireBond separates packet evidence from interpretation.
 
-The deterministic engine is responsible for producing packet-level facts
-and structured evidence. AI, when used, operates only on those structured
-results and is not treated as a source of packet truth.
+The deterministic engine is responsible for producing packet-level facts,
+structured evidence, and ranked findings. WireBond v1.0 does not invoke an
+AI model during normal CLI analysis.
+
+The repository also contains a separate experimental AI evaluation pipeline.
+That pipeline operates on sanitized packet-derived evidence and treats AI as
+a secondary interpretation layer rather than a source of packet truth.
 
 ---
 
