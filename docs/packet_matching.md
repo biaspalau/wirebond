@@ -10,13 +10,13 @@ network loss. Matching produces evidence that later diagnostic analyzers can
 correlate with retransmissions, capture metadata, ordering changes, and
 scenario ground truth.
 
-## Initial Scope
+## "WireBond v1 Scope"
 
 The initial packet matcher supports TCP over IPv4/IPv6 where normalized
 source/destination addressing and TCP metadata are visible at both capture
 points.
 
-The MVP assumes:
+"The evaluated WireBond v1 environment assumes:"
 
 - no NAT between capture points;
 - packet headers remain available;
