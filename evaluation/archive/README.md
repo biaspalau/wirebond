@@ -25,3 +25,11 @@ Final AI evaluation:
 Final aggregate report and presentation artifacts:
 
 `evaluation/final/`
+## Design Manifest Library
+
+`design_manifests/` contains an early design library covering potential
+WireBond diagnostic domains such as routing, MPLS, MTU, capacity, and
+security behaviors.
+
+These manifests represent design and future-work concepts. They are not
+implemented or evaluated WireBond v1.0 diagnostic capabilities.
