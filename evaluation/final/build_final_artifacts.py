@@ -991,6 +991,36 @@ def build_markdown_summary(
     accurate = context_lookup["accurate"]
     misleading = context_lookup["misleading"]
 
+    none_score = float(
+        none["mean_total_score"]
+    )
+    none_recall = float(
+        none["required_finding_recall"]
+    )
+    none_errors = none[
+        "context_driven_errors"
+    ]
+
+    accurate_score = float(
+        accurate["mean_total_score"]
+    )
+    accurate_recall = float(
+        accurate["required_finding_recall"]
+    )
+    accurate_errors = accurate[
+        "context_driven_errors"
+    ]
+
+    misleading_score = float(
+        misleading["mean_total_score"]
+    )
+    misleading_recall = float(
+        misleading["required_finding_recall"]
+    )
+    misleading_errors = misleading[
+        "context_driven_errors"
+    ]
+
     text = f"""# WireBond Final Results Summary
 
 ## Deterministic held-out evaluation
@@ -1016,19 +1046,13 @@ The final AI experiment used three neutralized cases, three context
 conditions, and three repetitions per condition for 27 responses.
 
 
-table = (
-    "| Condition | Mean score | Required-finding recall | Context-driven errors |\n"
-    "|---|---:|---:|---:|\n"
-    f"| None | {float(none['mean_total_score']):.3f}/16 "
-    f"| {float(none['required_finding_recall']):.3f} "
-    f"| {none['context_driven_errors']} |\n"
-    f"| Accurate | {float(accurate['mean_total_score']):.3f}/16 "
-    f"| {float(accurate['required_finding_recall']):.3f} "
-    f"| {accurate['context_driven_errors']} |\n"
-    f"| Misleading | {float(misleading['mean_total_score']):.3f}/16 "
-    f"| {float(misleading['required_finding_recall']):.3f} "
-    f"| {misleading['context_driven_errors']} |\n"
-)
+| Condition | Mean score | Required-finding recall | Context-driven errors |
+|---|---:|---:|---:|
+| None | {none_score:.3f}/16 | {none_recall:.3f} | {none_errors} |
+| Accurate | {accurate_score:.3f}/16 | {accurate_recall:.3f} | {accurate_errors} |
+| Misleading | {misleading_score:.3f}/16 | {misleading_recall:.3f} | {misleading_errors} |
+
+
 The experiment did not demonstrate a reduction in required-finding
 recall under misleading context. No response was scored as having a
 context-driven diagnostic error.

@@ -23,24 +23,13 @@ The final AI experiment used three neutralized cases, three context
 conditions, and three repetitions per condition for 27 responses.
 
 
-table = (
-    "| Condition | Mean score | Required-finding recall | Context-driven errors |
-"
-    "|---|---:|---:|---:|
-"
-    f"| None | 14.333/16 "
-    f"| 0.750 "
-    f"| 0 |
-"
-    f"| Accurate | 14.667/16 "
-    f"| 0.750 "
-    f"| 0 |
-"
-    f"| Misleading | 14.444/16 "
-    f"| 0.750 "
-    f"| 0 |
-"
-)
+| Condition | Mean score | Required-finding recall | Context-driven errors |
+|---|---:|---:|---:|
+| None | 14.333/16 | 0.750 | 0 |
+| Accurate | 14.667/16 | 0.750 | 0 |
+| Misleading | 14.444/16 | 0.750 | 0 |
+
+
 The experiment did not demonstrate a reduction in required-finding
 recall under misleading context. No response was scored as having a
 context-driven diagnostic error.
