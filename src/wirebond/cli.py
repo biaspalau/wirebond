@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from wirebond.analysis.boundaries import classify_boundaries
@@ -25,8 +26,10 @@ from wirebond.findings.snapshot import (
 from wirebond.ingest.tshark import TsharkError, TsharkReader
 from wirebond.reporting import write_report
 
-VERSION = "0.5.0-dev"
-
+try:
+    VERSION = version("wirebond")
+except PackageNotFoundError:
+    VERSION = "0+unknown"
 
 def argparse_ip(value: str) -> str:
     """Validate --ip values for argparse."""
