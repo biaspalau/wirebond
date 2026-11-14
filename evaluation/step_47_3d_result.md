@@ -1,4 +1,4 @@
-(.venv) root@CPC-abesp-88GTS:~/projects/wirebond# python evaluation/evaluate_findings.py
+$ python evaluation/evaluate_findings.py
 
 normal_001
   expected: ['insufficient_evidence']
@@ -126,9 +126,9 @@ Micro averages
   Precision: 0.632
   Recall:    1.000
   F1:        0.774
-(.venv) root@CPC-abesp-88GTS:~/projects/wirebond# python evaluation/evaluate_findings.py \
+$ python evaluation/evaluate_findings.py \
     > evaluation/after_directional_latency_v0.5.0-dev.txt
-(.venv) root@CPC-abesp-88GTS:~/projects/wirebond# diff -u \
+$ diff -u \
     evaluation/after_disappearance_scoring_v0.5.0-dev.txt \
     evaluation/after_directional_latency_v0.5.0-dev.txt
 --- evaluation/after_disappearance_scoring_v0.5.0-dev.txt       2026-10-04 18:14:52.630111504 +0000
